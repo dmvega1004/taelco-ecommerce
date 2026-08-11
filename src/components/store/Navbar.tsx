@@ -50,7 +50,7 @@ export default function Navbar() {
         </Link>
 
        {/* Navegación de Escritorio (Desktop) */}
-        <nav className="hidden lg:flex gap-5 xl:gao-6 items-center font-semibold text-xs text-slate-600 whitespace-nowrap">
+        <nav className="hidden lg:flex gap-5 xl:gao-6 items-center font-bold text-sm text-slate-600 whitespace-nowrap">
           {CATEGORIAS.map((categoria) => (
             <Link
               key={categoria.slug}
