@@ -6,7 +6,11 @@
   --color-taelco-carbon: #1E293B;
   --color-taelco-carbon-dark: #171717;
   --color-taelco-cian: #82B2B8;
-  --font-sans: var(--font-inter);
+  --colo-taelco-cian-dark: #4A7C84;
+}
+
+@theme inline {
+  --font-sans:var(--font-inter);
 }
 
 @keyframes slide-in {

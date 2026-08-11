@@ -1,7 +1,7 @@
 "use client"
 
 import Link from "next/link";
-import { ShoppingCart, User, Search, Menu, Phone } from "lucide-react";
+import { ShoppingCart, Search, Menu, Phone } from "lucide-react";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useCartStore } from "@/lib/store"; // Importamos el cerebro
@@ -50,7 +50,7 @@ export default function Navbar() {
         </Link>
 
        {/* Navegación de Escritorio (Desktop) */}
-        <nav className="hidden md:flex gap-8 items-center font-semibold text-sm text-slate-600">
+        <nav className="hidden lg:flex gap-5 xl:gao-6 items-center font-semibold text-xs text-slate-600 whitespace-nowrap">
           {CATEGORIAS.map((categoria) => (
             <Link
               key={categoria.slug}
@@ -69,10 +69,8 @@ export default function Navbar() {
           <button className="hover:text-blue-600 transition-colors hidden sm:block">
             <Search size={22} />
           </button>
-          <Link href="/login" className="hover:text-blue-600 transition-colors hidden sm:block">
-            <User size={22} />
-          </Link>
-          
+          {/* Ícono de usuario deshabilitado: se restaurará cuando exista autenticación (Fase 3 — Portal de Aliados B2B) */}
+
           {/* Botón del Carrito con su indicador numérico dinámico */}
           <Link href="/carrito" className="flex items-center gap-1 hover:text-blue-600 transition-colors relative">
             <ShoppingCart size={24} />
@@ -85,7 +83,7 @@ export default function Navbar() {
 
           {/* Botón de Menú para Celulares (Hamburguesa) */}
           <button
-            className="md:hidden ml-2 text-slate-900 hover:text-blue-600"
+            className="lg:hidden ml-2 text-slate-900 hover:text-blue-600"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
           >
             <Menu size={28} />
@@ -95,7 +93,7 @@ export default function Navbar() {
 
       {/* Menú Desplegable para Celulares */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-slate-50 border-t border-slate-200 px-4 py-4 flex flex-col gap-4 text-slate-700 font-semibold text-sm">
+        <div className="lg:hidden bg-slate-50 border-t border-slate-200 px-4 py-4 flex flex-col gap-4 text-slate-700 font-semibold text-sm">
           {CATEGORIAS.map((categoria) => (
             <Link
               key={categoria.slug}

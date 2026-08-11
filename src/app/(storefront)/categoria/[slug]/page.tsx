@@ -62,7 +62,7 @@ export default async function CategoriaPage({ params }: Props) {
             {categoria.subcategorias.map((sub) => (
               <span
                 key={sub}
-                className="bg-taelco-cian/10 text-taelco-cian text-xs font-semibold px-3 py-1.5 rounded-full"
+                className="bg-taelco-cian/15 text-taelco-cian-dark text-xs font-semibold px-3 py-1.5 rounded-full"
               >
                 {sub}
               </span>

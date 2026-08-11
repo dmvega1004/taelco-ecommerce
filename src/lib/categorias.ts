@@ -14,7 +14,7 @@ export type CategoriaDef = {
 export const CATEGORIAS: CategoriaDef[] = [
   {
     slug: "soluciones-integrales",
-    nombre: "Soluciones Integrales",
+    nombre: "Kits",
     titulo: "Kits TAELCO — Soluciones Prearmadas",
     descripcion:
       "Conjuntos completos listos para instalar. Todo lo que necesitas en una sola referencia, sin riesgo de incompatibilidad entre componentes.",
@@ -29,7 +29,7 @@ export const CATEGORIAS: CategoriaDef[] = [
   },
   {
     slug: "acceso-vehicular",
-    nombre: "Motores y Automatización",
+    nombre: "Motores",
     titulo: "Acceso Vehicular",
     descripcion:
       "Automatización robusta y eficiente para el control de tráfico y resguardo perimetral.",
