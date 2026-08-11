@@ -5,6 +5,7 @@ import { ShoppingCart, User, Search, Menu, Phone } from "lucide-react";
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { useCartStore } from "@/lib/store"; // Importamos el cerebro
+import { CATEGORIAS } from "@/lib/categorias";
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -50,9 +51,16 @@ export default function Navbar() {
 
        {/* Navegación de Escritorio (Desktop) */}
         <nav className="hidden md:flex gap-8 items-center font-semibold text-sm text-slate-600">
-          <Link href="/categoria/soluciones-integrales" className="hover:text-blue-600 transition-colors">SOLUCIONES INTEGRALES</Link>
-          <Link href="/categoria/motores" className="hover:text-blue-600 transition-colors">MOTORES Y AUTOMATIZACIÓN</Link>
-          <Link href="/categoria/control-acceso" className="hover:text-blue-600 transition-colors">CONTROL DE ACCESO</Link>
+          {CATEGORIAS.map((categoria) => (
+            <Link
+              key={categoria.slug}
+              href={`/categoria/${categoria.slug}`}
+              className="hover:text-blue-600 transition-colors"
+            >
+              {categoria.nombre.toUpperCase()}
+            </Link>
+          ))}
+          <Link href="/tienda" className="hover:text-blue-600 transition-colors">TIENDA</Link>
           <Link href="/servicios" className="hover:text-blue-600 transition-colors">SERVICIO TÉCNICO</Link>
         </nav>
 
@@ -88,9 +96,17 @@ export default function Navbar() {
       {/* Menú Desplegable para Celulares */}
       {isMobileMenuOpen && (
         <div className="md:hidden bg-slate-50 border-t border-slate-200 px-4 py-4 flex flex-col gap-4 text-slate-700 font-semibold text-sm">
-          <Link href="/categoria/soluciones-integrales" className="hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>SOLUCIONES INTEGRALES</Link>
-          <Link href="/categoria/motores" className="hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>MOTORES Y AUTOMATIZACIÓN</Link>
-          <Link href="/categoria/control-acceso" className="hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>CONTROL DE ACCESO</Link>
+          {CATEGORIAS.map((categoria) => (
+            <Link
+              key={categoria.slug}
+              href={`/categoria/${categoria.slug}`}
+              className="hover:text-blue-600 transition-colors"
+              onClick={() => setIsMobileMenuOpen(false)}
+            >
+              {categoria.nombre.toUpperCase()}
+            </Link>
+          ))}
+          <Link href="/tienda" className="hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>TIENDA</Link>
           <Link href="/servicios" className="hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>SERVICIO TÉCNICO</Link>
         </div>
       )}

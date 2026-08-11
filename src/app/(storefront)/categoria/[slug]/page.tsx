@@ -1,0 +1,103 @@
+import { supabase } from '@/lib/supabase'
+import { CATEGORIAS, getCategoriaBySlug } from '@/lib/categorias'
+import ProductCard from '@/components/ui/ProductCard'
+import { notFound } from 'next/navigation'
+import { PackageSearch, ArrowRight } from 'lucide-react'
+import type { Metadata } from 'next'
+import type { Product } from '@/types/product'
+import Link from 'next/link'
+
+type Props = {
+  params: Promise<{ slug: string }>
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params
+  const categoria = getCategoriaBySlug(slug)
+
+  if (!categoria) {
+    return {}
+  }
+
+  return {
+    title: `${categoria.titulo} | TAELCO`,
+    description: categoria.descripcion,
+  }
+}
+
+export async function generateStaticParams() {
+  return CATEGORIAS.map((categoria) => ({ slug: categoria.slug }))
+}
+
+export default async function CategoriaPage({ params }: Props) {
+  const { slug } = await params
+  const categoria = getCategoriaBySlug(slug)
+
+  if (!categoria) {
+    notFound()
+  }
+
+  let query = supabase.from('products').select('*').eq('active', true)
+
+  query = categoria.filtroKit
+    ? query.eq('is_kit', true)
+    : query.in('category', categoria.dbCategories)
+
+  const { data: products, error } = await query.returns<Product[]>()
+
+  return (
+    <main className="min-h-screen bg-slate-50 py-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Encabezado de sección */}
+        <div className="max-w-3xl mb-12">
+          <h1 className="text-4xl font-extrabold text-taelco-carbon mb-4 leading-tight">
+            {categoria.titulo}
+          </h1>
+          <p className="text-lg text-slate-600 leading-relaxed mb-6">
+            {categoria.descripcion}
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            {categoria.subcategorias.map((sub) => (
+              <span
+                key={sub}
+                className="bg-taelco-cian/10 text-taelco-cian text-xs font-semibold px-3 py-1.5 rounded-full"
+              >
+                {sub}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {/* Grid de productos */}
+        {!error && products && products.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} />
+            ))}
+          </div>
+        ) : (
+          <div className="flex flex-col items-center justify-center text-center bg-white border border-slate-200 rounded-2xl py-20 px-4">
+            <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mb-6">
+              <PackageSearch size={28} className="text-slate-400" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-800 mb-2">
+              Estamos ampliando esta línea
+            </h2>
+            <p className="text-slate-500 mb-8 max-w-sm">
+              Pronto encontrarás nuevas referencias en esta categoría. Mientras tanto, explora el resto de nuestro catálogo.
+            </p>
+            <Link
+              href="/tienda"
+              className="inline-flex items-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-semibold px-6 py-3 rounded-lg transition-colors"
+            >
+              Ver catálogo completo
+              <ArrowRight size={18} />
+            </Link>
+          </div>
+        )}
+      </div>
+    </main>
+  )
+}
