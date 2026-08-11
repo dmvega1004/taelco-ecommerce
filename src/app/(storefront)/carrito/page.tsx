@@ -5,6 +5,7 @@ import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, Package } from "lucide-react";
+import { formatCOP } from "@/lib/utils";
 
 export default function CarritoPage() {
   const { items, removeItem, updateQuantity, clearCart, getTotalItems } = useCartStore();
@@ -26,13 +27,6 @@ export default function CarritoPage() {
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const envio = subtotal > 500000 ? 0 : 25000;
   const total = subtotal + envio;
-
-  const formatCOP = (value: number) =>
-    new Intl.NumberFormat("es-CO", {
-      style: "currency",
-      currency: "COP",
-      minimumFractionDigits: 0,
-    }).format(value);
 
   // ─── CARRITO VACÍO ────────────────────────────────────────────────────────
   if (items.length === 0) {

@@ -4,6 +4,8 @@ import ProductGallery from '@/components/ui/ProductGallery' // <-- NUEVO COMPONE
 import ProductTabs from '@/components/ui/ProductTabs'       // <-- NUEVO COMPONENTE
 import { notFound } from 'next/navigation'
 import { ShieldCheck, Truck } from 'lucide-react'
+import { formatCOP } from '@/lib/utils'
+import type { Product } from '@/types/product'
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -13,25 +15,18 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     .from('products')
     .select('*')
     .eq('id', id)
-    .single()
+    .single<Product>()
 
   // Si hay un error o no existe, mostramos la página de error 404
   if (error || !product) {
     notFound()
   }
 
-  // Formateador de precio a Pesos Colombianos
-  const formatPrice = (price: number) => {
-    return new Intl.NumberFormat('es-CO', {
-      style: 'currency',
-      currency: 'COP',
-      minimumFractionDigits: 0,
-    }).format(price)
-  }
-
   // 2. Unimos la imagen principal (portada) con el arreglo de la galería
   // Usamos .filter(Boolean) para eliminar valores vacíos si el producto aún no tiene fotos en la galería
-  const allImages = [product.image_url, ...(product.gallery_urls || [])].filter(Boolean)
+  const allImages = [product.image_url, ...(product.gallery_urls || [])].filter(
+    (url): url is string => Boolean(url)
+  )
 
   return (
     <main className="min-h-screen bg-slate-50 py-12">
@@ -65,7 +60,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
             )}
             
             <p className="text-3xl font-bold text-blue-600 mb-6">
-              {formatPrice(product.price)}
+              {formatCOP(product.price)}
             </p>
 
             {/* Barra de Confianza Rápida */}

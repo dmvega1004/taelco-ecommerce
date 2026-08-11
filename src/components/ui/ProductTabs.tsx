@@ -1,7 +1,8 @@
 'use client'
 import { useState } from 'react'
+import type { Product } from '@/types/product'
 
-export default function ProductTabs({ product }: { product: any }) {
+export default function ProductTabs({ product }: { product: Product }) {
   const [activeTab, setActiveTab] = useState('descripcion')
 
   const tabs = [

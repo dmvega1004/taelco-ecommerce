@@ -2,15 +2,11 @@
 
 import { useCartStore } from '../../lib/store'
 import { ShoppingCart } from 'lucide-react'
+import type { Product } from '@/types/product'
 
 // Definimos qué datos recibe el botón
 interface AddToCartDetailProps {
-  product: {
-    id: string;
-    name: string;
-    price: number;
-    image_url?: string;
-  }
+  product: Product
 }
 
 export default function AddToCartDetail({ product }: AddToCartDetailProps) {

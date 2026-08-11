@@ -1,28 +1,12 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@theme {
+  --color-taelco-azul: #1E88E5;
+  --color-taelco-azul-hover: #1669BB;
+  --color-taelco-carbon: #1E293B;
+  --color-taelco-carbon-dark: #171717;
+  --color-taelco-cian: #82B2B8;
+  --font-sans: var(--font-inter);
 }
 
 @keyframes slide-in {

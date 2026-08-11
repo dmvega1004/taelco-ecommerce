@@ -3,7 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 
 // 1. Inicializamos la fuente tipográfica limpia
-const inter = Inter({ subsets: ["latin"] });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 // 2. Configuración SEO para que Google te encuentre
 export const metadata: Metadata = {
@@ -19,7 +19,7 @@ export default function RootLayout({
   return (
     // 3. Tu solución contra las extensiones del navegador
     <html lang="es" suppressHydrationWarning> 
-      <body className={inter.className}>
+      <body className={`${inter.variable} font-sans`}>
         {children}
       </body>
     </html>

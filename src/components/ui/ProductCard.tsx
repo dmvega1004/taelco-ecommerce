@@ -4,15 +4,8 @@ import { ShoppingCart, CheckCircle2, X } from 'lucide-react';
 import { useCartStore } from '@/lib/store';
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
-
-type Product = {
-  id: string;
-  name: string;
-  price: number;
-  category: string;
-  is_kit: boolean;
-  image_url?: string;
-};
+import { formatCOP } from '@/lib/utils';
+import type { Product } from '@/types/product';
 
 // --- Toast Component ---
 type ToastProps = {
@@ -61,7 +54,7 @@ function CartToast({ product, onClose }: ToastProps) {
           {product.name}
         </p>
         <p className="text-xs text-slate-400 mt-0.5 font-medium">
-          ${product.price.toLocaleString('es-CO')}
+          {formatCOP(product.price)}
         </p>
       </div>
 
@@ -145,7 +138,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <div className="mt-auto pt-4 flex items-end justify-between">
             <div>
               <p className="text-2xl font-black text-slate-900">
-                ${product.price.toLocaleString('es-CO')}
+                {formatCOP(product.price)}
               </p>
             </div>
           </div>
