@@ -1,10 +1,16 @@
+export type SubcategoriaDef = {
+  slug: string;
+  nombre: string;
+  dbValue: string;
+};
+
 export type CategoriaDef = {
   slug: string;
   nombre: string;
   titulo: string;
   descripcion: string;
   imagen: string;
-  subcategorias: string[];
+  subcategorias: SubcategoriaDef[];
   dbCategories: string[];
   filtroKit?: boolean;
 };
@@ -20,9 +26,21 @@ export const CATEGORIAS: CategoriaDef[] = [
       "Conjuntos completos listos para instalar. Todo lo que necesitas en una sola referencia, sin riesgo de incompatibilidad entre componentes.",
     imagen: "/hero/porton_moderno.jpg",
     subcategorias: [
-      "Kits de Motorización Residencial",
-      "Kits de Acceso Peatonal",
-      "Kits de Control Vehicular",
+      {
+        slug: "kits-de-motorizacion-residencial",
+        nombre: "Kits de Motorización Residencial",
+        dbValue: "Kits de Motorización Residencial",
+      },
+      {
+        slug: "kits-de-acceso-peatonal",
+        nombre: "Kits de Acceso Peatonal",
+        dbValue: "Kits de Acceso Peatonal",
+      },
+      {
+        slug: "kits-de-control-vehicular",
+        nombre: "Kits de Control Vehicular",
+        dbValue: "Kits de Control Vehicular",
+      },
     ],
     dbCategories: [],
     filtroKit: true,
@@ -35,10 +53,26 @@ export const CATEGORIAS: CategoriaDef[] = [
       "Automatización robusta y eficiente para el control de tráfico y resguardo perimetral.",
     imagen: "/hero/porton_moderno.jpg",
     subcategorias: [
-      "Barreras Vehiculares (Talanqueras)",
-      "Motores para Portones Corredizos",
-      "Motores para Portones Batientes",
-      "Motores para Portones Seccionados",
+      {
+        slug: "barreras-vehiculares-talanqueras",
+        nombre: "Barreras Vehiculares (Talanqueras)",
+        dbValue: "Barreras Vehiculares (Talanqueras)",
+      },
+      {
+        slug: "motores-para-portones-corredizos",
+        nombre: "Motores para Portones Corredizos",
+        dbValue: "Motores para Portones Corredizos",
+      },
+      {
+        slug: "motores-para-portones-batientes",
+        nombre: "Motores para Portones Batientes",
+        dbValue: "Motores para Portones Batientes",
+      },
+      {
+        slug: "motores-para-portones-seccionados",
+        nombre: "Motores para Portones Seccionados",
+        dbValue: "Motores para Portones Seccionados",
+      },
     ],
     dbCategories: ["Motores", "Barreras Vehiculares"],
   },
@@ -50,10 +84,26 @@ export const CATEGORIAS: CategoriaDef[] = [
       "Control de flujo y seguridad para el ingreso de personas en instalaciones corporativas, comerciales e industriales.",
     imagen: "/hero/servicio_tecnico_porton_electrico.jpg",
     subcategorias: [
-      "Torniquetes de Trípode",
-      "Torniquetes de Cuerpo Entero",
-      "Pasillos Motorizados / Flap Barriers",
-      "Puertas Peatonales Automáticas",
+      {
+        slug: "torniquetes-de-tripode",
+        nombre: "Torniquetes de Trípode",
+        dbValue: "Torniquetes de Trípode",
+      },
+      {
+        slug: "torniquetes-de-cuerpo-entero",
+        nombre: "Torniquetes de Cuerpo Entero",
+        dbValue: "Torniquetes de Cuerpo Entero",
+      },
+      {
+        slug: "pasillos-motorizados-flap-barriers",
+        nombre: "Pasillos Motorizados / Flap Barriers",
+        dbValue: "Pasillos Motorizados / Flap Barriers",
+      },
+      {
+        slug: "puertas-peatonales-automaticas",
+        nombre: "Puertas Peatonales Automáticas",
+        dbValue: "Puertas Peatonales Automáticas",
+      },
     ],
     dbCategories: ["Torniquetes", "Puertas Automáticas"],
   },
@@ -65,11 +115,12 @@ export const CATEGORIAS: CategoriaDef[] = [
       "Sistemas de validación de identidad de alta precisión y hardware de gestión centralizada.",
     imagen: "/hero/control_de_acceso.jpg",
     subcategorias: [
-      "Paneles de Control (InBio, C3)",
-      "Biometría Facial y Multibiométrica",
-      "Lectores de Huella Digital",
-      "Lectores RFID y UHF",
-      "Accesorios (Electroimanes, Botones de salida)",
+      { slug: "paneles-de-acceso", nombre: "Paneles de Acceso", dbValue: "Paneles de Acceso" },
+      { slug: "multibiometrico", nombre: "Multibiométrico", dbValue: "Multibiométrico" },
+      { slug: "reconocimiento-facial", nombre: "Reconocimiento Facial", dbValue: "Reconocimiento Facial" },
+      { slug: "huella", nombre: "Lectores de Huella", dbValue: "Huella" },
+      { slug: "biometrico", nombre: "Terminales Biométricos", dbValue: "Biométrico" },
+      { slug: "rfid", nombre: "Lectores RFID", dbValue: "RFID" },
     ],
     dbCategories: ["Biometría", "Control de Acceso", "Accesorios"],
   },
@@ -77,4 +128,12 @@ export const CATEGORIAS: CategoriaDef[] = [
 
 export function getCategoriaBySlug(slug: string): CategoriaDef | undefined {
   return CATEGORIAS.find((categoria) => categoria.slug === slug);
+}
+
+export function getSubcategoria(
+  categoriaSlug: string,
+  subSlug: string
+): SubcategoriaDef | undefined {
+  const categoria = getCategoriaBySlug(categoriaSlug);
+  return categoria?.subcategorias.find((sub) => sub.slug === subSlug);
 }

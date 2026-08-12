@@ -1,19 +1,15 @@
 "use client"
 
 import { useCartStore } from "@/lib/store";
-import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, Package } from "lucide-react";
 import { formatCOP } from "@/lib/utils";
+import { useHasMounted } from "@/hooks/useHasMounted";
 
 export default function CarritoPage() {
   const { items, removeItem, updateQuantity, clearCart, getTotalItems } = useCartStore();
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
+  const isMounted = useHasMounted();
 
   // Evita el error de hidratación de Next.js
   if (!isMounted) {
@@ -83,7 +79,10 @@ export default function CarritoPage() {
                 className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex gap-4 shadow-sm hover:shadow-md transition-shadow"
               >
                 {/* Imagen del producto */}
-                <div className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-lg bg-slate-100 overflow-hidden relative border border-slate-200">
+                <Link
+                  href={`/productos/${item.productId}`}
+                  className="w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-lg bg-slate-100 overflow-hidden relative border border-slate-200"
+                >
                   {item.image_url ? (
                     <Image
                       src={item.image_url}
@@ -96,17 +95,22 @@ export default function CarritoPage() {
                       <Package size={32} className="text-slate-400" />
                     </div>
                   )}
-                </div>
+                </Link>
 
                 {/* Info del producto */}
                 <div className="flex flex-col justify-between flex-1 min-w-0">
                   <div className="flex justify-between items-start gap-2">
                     <div className="min-w-0">
                       <h3 className="font-semibold text-slate-800 text-sm sm:text-base leading-snug truncate">
-                        {item.name}
+                        <Link href={`/productos/${item.productId}`} className="hover:text-blue-600 transition-colors">
+                          {item.name}
+                        </Link>
                       </h3>
+                      {item.variantName && (
+                        <p className="text-xs text-slate-500 mt-0.5">{item.variantName}</p>
+                      )}
                       <span className="inline-block mt-1 px-2 py-0.5 rounded text-xs font-mono bg-[#82B2B8]/10 text-[#82B2B8]">
-                        SKU: {item.id}
+                        SKU: {item.sku ?? item.productId}
                       </span>
                       <p className="text-[#1E88E5] font-bold text-base sm:text-lg mt-1">
                         {formatCOP(item.price)}

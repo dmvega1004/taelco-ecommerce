@@ -60,12 +60,13 @@ export default async function CategoriaPage({ params }: Props) {
 
           <div className="flex flex-wrap gap-2">
             {categoria.subcategorias.map((sub) => (
-              <span
-                key={sub}
-                className="bg-taelco-cian/15 text-taelco-cian-dark text-xs font-semibold px-3 py-1.5 rounded-full"
+              <Link
+                key={sub.slug}
+                href={`/categoria/${categoria.slug}/${sub.slug}`}
+                className="bg-taelco-cian/15 text-taelco-cian-dark text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-taelco-cian/25 transition-colors"
               >
-                {sub}
-              </span>
+                {sub.nombre}
+              </Link>
             ))}
           </div>
         </div>

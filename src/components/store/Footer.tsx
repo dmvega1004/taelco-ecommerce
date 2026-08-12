@@ -4,8 +4,7 @@ import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
 import { CATEGORIAS } from "@/lib/categorias";
 
 const WHATSAPP_NUMERO = "573132945368";
-// TODO: reemplazar por el correo definitivo de contacto comercial
-const EMAIL_CONTACTO = "contacto@taelco.com.co";
+const EMAIL_CONTACTO = "taelcosystems.sas@gmail.com";
 
 const ENLACES_EMPRESA = [
   { label: "Servicio Técnico", href: "/servicios" },
