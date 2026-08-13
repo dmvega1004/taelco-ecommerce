@@ -1,11 +1,12 @@
 "use client";
 
-import { ShoppingCart } from 'lucide-react';
+import { MessageCircle, ShoppingCart } from 'lucide-react';
 import { useCartStore } from '@/lib/store';
 import { useCallback } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { formatCOP } from '@/lib/utils';
+import { whatsappUrl } from '@/lib/contacto';
 import type { Product } from '@/types/product';
 import { useCartToast } from '@/hooks/useCartToast';
 import CartToast from './CartToast';
@@ -32,6 +33,10 @@ export default function ProductCard({ product }: { product: Product }) {
     });
   }, [addItem, product, mostrarToast]);
 
+  const cotizacionWhatsappUrl = whatsappUrl(
+    `Hola, quiero solicitar una cotización para: ${product.name}`
+  );
+
   return (
     <>
       {/* Toast notification */}
@@ -49,6 +54,11 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.is_kit && (
               <span className="absolute top-3 left-3 z-10 bg-taelco-azul text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-md">
                 Kit Completo
+              </span>
+            )}
+            {product.quote_only && (
+              <span className="absolute top-3 right-3 z-10 bg-taelco-cian text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-md">
+                Cotización
               </span>
             )}
             {product.image_url ? (
@@ -76,22 +86,40 @@ export default function ProductCard({ product }: { product: Product }) {
 
             <div className="mt-auto pt-4 flex items-end justify-between">
               <div>
-                <p className="text-2xl font-black text-slate-900">
-                  {formatCOP(product.price)}
-                </p>
+                {product.quote_only ? (
+                  <p className="text-2xl font-black text-taelco-carbon">
+                    Bajo cotización
+                  </p>
+                ) : (
+                  <p className="text-2xl font-black text-slate-900">
+                    {formatCOP(product.price)}
+                  </p>
+                )}
               </div>
             </div>
           </div>
         </Link>
 
         <div className="px-5 pb-5 pt-4">
-          <button
-            onClick={handleAddToCart}
-            className="relative z-10 w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
-          >
-            <ShoppingCart size={18} />
-            Añadir al Carrito
-          </button>
+          {product.quote_only ? (
+            <a
+              href={cotizacionWhatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="relative z-10 w-full bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold py-2.5 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+            >
+              <MessageCircle size={18} />
+              Solicitar cotización
+            </a>
+          ) : (
+            <button
+              onClick={handleAddToCart}
+              className="relative z-10 w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+            >
+              <ShoppingCart size={18} />
+              Añadir al Carrito
+            </button>
+          )}
         </div>
       </article>
     </>

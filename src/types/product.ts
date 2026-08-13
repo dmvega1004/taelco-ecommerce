@@ -34,6 +34,7 @@ export type Product = {
   gallery_urls?: string[];
   is_kit: boolean;
   has_variants: boolean;
+  quote_only: boolean;
   active: boolean;
   specifications?: string;
   features?: string;

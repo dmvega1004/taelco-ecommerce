@@ -6,6 +6,7 @@ import ProductGallery from './ProductGallery'
 import ProductTabs from './ProductTabs'
 import VariantSelector from './VariantSelector'
 import AddToCartDetail from './AddToCartDetail'
+import QuoteRequestBlock from './QuoteRequestBlock'
 import { formatCOP } from '@/lib/utils'
 import type { Product, ProductVariant } from '@/types/product'
 
@@ -77,7 +78,9 @@ export default function ProductDetail({ product, variants }: ProductDetailProps)
             </div>
           </div>
 
-          {product.has_variants ? (
+          {product.quote_only ? (
+            <QuoteRequestBlock product={product} />
+          ) : product.has_variants ? (
             <VariantSelector
               product={product}
               variants={variants}

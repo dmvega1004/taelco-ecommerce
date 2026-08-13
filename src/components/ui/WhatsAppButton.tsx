@@ -1,14 +1,14 @@
 "use client";
 
 import { MessageCircle } from "lucide-react";
+import { whatsappUrl } from "@/lib/contacto";
 
-const WHATSAPP_NUMERO = "573132945368";
 const MENSAJE = "Hola, tengo dudas técnicas sobre sus productos.";
 
 export default function WhatsAppButton() {
   return (
     <a
-      href={`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(MENSAJE)}`}
+      href={whatsappUrl(MENSAJE)}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp a soporte técnico de TAELCO"

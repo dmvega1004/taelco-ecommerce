@@ -25,23 +25,7 @@ export const CATEGORIAS: CategoriaDef[] = [
     descripcion:
       "Conjuntos completos listos para instalar. Todo lo que necesitas en una sola referencia, sin riesgo de incompatibilidad entre componentes.",
     imagen: "/hero/porton_moderno.jpg",
-    subcategorias: [
-      {
-        slug: "kits-de-motorizacion-residencial",
-        nombre: "Kits de Motorización Residencial",
-        dbValue: "Kits de Motorización Residencial",
-      },
-      {
-        slug: "kits-de-acceso-peatonal",
-        nombre: "Kits de Acceso Peatonal",
-        dbValue: "Kits de Acceso Peatonal",
-      },
-      {
-        slug: "kits-de-control-vehicular",
-        nombre: "Kits de Control Vehicular",
-        dbValue: "Kits de Control Vehicular",
-      },
-    ],
+    subcategorias: [],
     dbCategories: [],
     filtroKit: true,
   },
@@ -93,11 +77,6 @@ export const CATEGORIAS: CategoriaDef[] = [
         slug: "torniquetes-de-cuerpo-entero",
         nombre: "Torniquetes de Cuerpo Entero",
         dbValue: "Torniquetes de Cuerpo Entero",
-      },
-      {
-        slug: "pasillos-motorizados-flap-barriers",
-        nombre: "Pasillos Motorizados / Flap Barriers",
-        dbValue: "Pasillos Motorizados / Flap Barriers",
       },
       {
         slug: "puertas-peatonales-automaticas",

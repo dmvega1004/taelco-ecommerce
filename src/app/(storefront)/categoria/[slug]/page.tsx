@@ -58,17 +58,19 @@ export default async function CategoriaPage({ params }: Props) {
             {categoria.descripcion}
           </p>
 
-          <div className="flex flex-wrap gap-2">
-            {categoria.subcategorias.map((sub) => (
-              <Link
-                key={sub.slug}
-                href={`/categoria/${categoria.slug}/${sub.slug}`}
-                className="bg-taelco-cian/15 text-taelco-cian-dark text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-taelco-cian/25 transition-colors"
-              >
-                {sub.nombre}
-              </Link>
-            ))}
-          </div>
+          {categoria.subcategorias.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {categoria.subcategorias.map((sub) => (
+                <Link
+                  key={sub.slug}
+                  href={`/categoria/${categoria.slug}/${sub.slug}`}
+                  className="bg-taelco-cian/15 text-taelco-cian-dark text-xs font-semibold px-3 py-1.5 rounded-full hover:bg-taelco-cian/25 transition-colors"
+                >
+                  {sub.nombre}
+                </Link>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Grid de productos */}

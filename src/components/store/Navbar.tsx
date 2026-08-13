@@ -7,6 +7,9 @@ import Image from "next/image";
 import { useCartStore } from "@/lib/store"; // Importamos el cerebro
 import { CATEGORIAS, type CategoriaDef } from "@/lib/categorias";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import SearchBar from "./SearchBar";
+import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
+import { CONTACTO, whatsappUrl } from "@/lib/contacto";
 
 const DROPDOWN_CLOSE_DELAY_MS = 200;
 
@@ -96,6 +99,7 @@ function CategoriaNavItem({ categoria }: { categoria: CategoriaDef }) {
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   // Confirmamos que el componente ya cargó en el navegador (evita error de hidratación)
   const isMounted = useHasMounted();
@@ -111,9 +115,34 @@ export default function Navbar() {
           Ingeniería Premium y Respaldo Local en Automatización
         </p>
         <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
-          <a href="#" className="flex items-center gap-1.5 hover:text-white transition-colors">
+          <div className="flex items-center gap-3">
+            <a
+              href={CONTACTO.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook de TAELCO"
+              className="hover:text-white transition-colors"
+            >
+              <FacebookIcon size={16} />
+            </a>
+            <a
+              href={CONTACTO.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de TAELCO"
+              className="hover:text-white transition-colors"
+            >
+              <InstagramIcon size={16} />
+            </a>
+          </div>
+          <a
+            href={whatsappUrl()}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-1.5 hover:text-white transition-colors"
+          >
             <Phone size={14} className="text-blue-500" />
-            <span className="font-semibold">Soporte Técnico: (+57)313 294 5368</span>
+            <span className="font-semibold">Soporte Técnico: {CONTACTO.telefono}</span>
           </a>
         </div>
       </div>
@@ -142,7 +171,11 @@ export default function Navbar() {
 
         {/* Íconos de la Derecha (Carrito, Usuario, Buscador) */}
         <div className="flex items-center gap-5 text-slate-700">
-          <button className="hover:text-blue-600 transition-colors hidden sm:block">
+          <button
+            onClick={() => setIsSearchOpen(true)}
+            aria-label="Buscar productos"
+            className="hover:text-blue-600 transition-colors"
+          >
             <Search size={22} />
           </button>
           {/* Ícono de usuario deshabilitado: se restaurará cuando exista autenticación (Fase 3 — Portal de Aliados B2B) */}
@@ -166,6 +199,9 @@ export default function Navbar() {
           </button>
         </div>
       </div>
+
+      {/* Panel de búsqueda */}
+      <SearchBar isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
       {/* Menú Desplegable para Celulares */}
       {isMobileMenuOpen && (

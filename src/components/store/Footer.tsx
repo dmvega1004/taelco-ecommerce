@@ -1,10 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Phone, MessageCircle, Mail, MapPin } from "lucide-react";
+import { Phone, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
 import { CATEGORIAS } from "@/lib/categorias";
-
-const WHATSAPP_NUMERO = "573132945368";
-const EMAIL_CONTACTO = "taelcosystems.sas@gmail.com";
+import { CONTACTO, whatsappUrl } from "@/lib/contacto";
+import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
 const ENLACES_EMPRESA = [
   { label: "Servicio Técnico", href: "/servicios" },
@@ -18,6 +17,38 @@ const MARCAS = ["ZKTeco", "BFT", "LiftMaster", "Accessmatic"];
 export default function Footer() {
   return (
     <footer className="bg-taelco-carbon text-slate-300">
+      {/* Bloque de contacto destacado */}
+      <div className="border-b border-slate-700">
+        <div className="max-w-3xl mx-auto px-4 md:px-8 py-14 text-center">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-white mb-6">
+            ¿Tienes una inquietud o necesitas asesoría técnica?
+          </h2>
+          <a
+            href={whatsappUrl("Hola, tengo una inquietud y necesito asesoría técnica.")}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-2 text-taelco-cian text-2xl md:text-3xl font-bold hover:text-white transition-colors mb-6"
+          >
+            <MessageCircle size={28} className="flex-shrink-0" />
+            {CONTACTO.telefono}
+          </a>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-x-6 gap-y-2 text-sm text-slate-400">
+            <a
+              href={`mailto:${CONTACTO.correo}`}
+              className="flex items-center gap-2 hover:text-white transition-colors"
+            >
+              <Mail size={16} className="text-taelco-cian flex-shrink-0" />
+              {CONTACTO.correo}
+            </a>
+            <span className="hidden sm:inline text-slate-600">·</span>
+            <span className="flex items-center gap-2">
+              <Clock size={16} className="text-taelco-cian flex-shrink-0" />
+              Lunes a viernes de 8:00 a.m. a 6:00 p.m. · Sábados de 8:00 a.m. a 12:00 m.
+            </span>
+          </div>
+        </div>
+      </div>
+
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
 
@@ -83,16 +114,16 @@ export default function Footer() {
             <ul className="flex flex-col gap-3 text-sm">
               <li>
                 <a
-                  href="tel:+573132945368"
+                  href={`tel:+${CONTACTO.telefonoRaw}`}
                   className="flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <Phone size={16} className="text-taelco-cian flex-shrink-0" />
-                  +57 313 294 5368
+                  {CONTACTO.telefono}
                 </a>
               </li>
               <li>
                 <a
-                  href={`https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent("Hola, quiero más información sobre sus productos.")}`}
+                  href={whatsappUrl("Hola, quiero más información sobre sus productos.")}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-white transition-colors"
@@ -103,16 +134,36 @@ export default function Footer() {
               </li>
               <li>
                 <a
-                  href={`mailto:${EMAIL_CONTACTO}`}
+                  href={`mailto:${CONTACTO.correo}`}
                   className="flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <Mail size={16} className="text-taelco-cian flex-shrink-0" />
-                  {EMAIL_CONTACTO}
+                  {CONTACTO.correo}
                 </a>
               </li>
               <li className="flex items-center gap-2">
                 <MapPin size={16} className="text-taelco-cian flex-shrink-0" />
-                Bucaramanga, Santander — Colombia
+                {CONTACTO.ciudad} — {CONTACTO.pais}
+              </li>
+              <li className="flex items-center gap-4 pt-1">
+                <a
+                  href={CONTACTO.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook de TAELCO"
+                  className="hover:text-white transition-colors"
+                >
+                  <FacebookIcon size={18} />
+                </a>
+                <a
+                  href={CONTACTO.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram de TAELCO"
+                  className="hover:text-white transition-colors"
+                >
+                  <InstagramIcon size={18} />
+                </a>
               </li>
             </ul>
           </div>
@@ -125,6 +176,26 @@ export default function Footer() {
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <p>© 2026 TAELCO. Todos los derechos reservados.</p>
           <p>{MARCAS.join(" · ")}</p>
+          <div className="flex items-center gap-4">
+            <a
+              href={CONTACTO.facebook}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Facebook de TAELCO"
+              className="hover:text-white transition-colors"
+            >
+              <FacebookIcon size={16} />
+            </a>
+            <a
+              href={CONTACTO.instagram}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram de TAELCO"
+              className="hover:text-white transition-colors"
+            >
+              <InstagramIcon size={16} />
+            </a>
+          </div>
         </div>
       </div>
     </footer>

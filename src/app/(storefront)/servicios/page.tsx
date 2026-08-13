@@ -8,17 +8,12 @@ import {
   MapPin,
   MessageCircle,
 } from 'lucide-react'
+import { whatsappUrl } from '@/lib/contacto'
 
 export const metadata: Metadata = {
   title: 'Servicio Técnico de Portones Automáticos en Bucaramanga | TAELCO',
   description:
     'Instalación, configuración y mantenimiento preventivo de portones automáticos, motores y control de acceso en Bucaramanga, Floridablanca, Piedecuesta y Girón. Ingenieros certificados.',
-}
-
-const WHATSAPP_NUMERO = '573132945368'
-
-function whatsappLink(mensaje: string) {
-  return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensaje)}`
 }
 
 const SERVICIOS = [
@@ -92,7 +87,7 @@ export default function ServiciosPage() {
             Instalación experta, configuración y mantenimiento preventivo por ingenieros certificados.
           </p>
           <Link
-            href={whatsappLink('Hola, quiero información sobre el servicio técnico de portones automáticos.')}
+            href={whatsappUrl('Hola, quiero información sobre el servicio técnico de portones automáticos.')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-8 py-4 rounded-lg transition-colors text-sm md:text-base shadow-lg"
@@ -217,7 +212,7 @@ export default function ServiciosPage() {
             ¿Necesitas una cotización de instalación?
           </h2>
           <Link
-            href={whatsappLink('Hola, necesito una cotización de instalación.')}
+            href={whatsappUrl('Hola, necesito una cotización de instalación.')}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-10 py-5 rounded-xl transition-colors text-base md:text-lg shadow-lg"
