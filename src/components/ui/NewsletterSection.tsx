@@ -70,7 +70,9 @@ export default function NewsletterSection() {
                   required
                   value={nombre}
                   onChange={(e) => setNombre(e.target.value)}
-                  className="w-full rounded-lg bg-white border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  className="w-full rounded-lg bg-blue-50 border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  placeholder="Ej: Carlos Ramírez"       // nombre
+
                 />
               </div>
 
@@ -84,7 +86,9 @@ export default function NewsletterSection() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full rounded-lg bg-white border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  className="w-full rounded-lg bg-blue-50 border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  placeholder="tucorreo@empresa.com"     // correo
+
                 />
               </div>
 
@@ -97,7 +101,8 @@ export default function NewsletterSection() {
                   type="text"
                   value={ciudad}
                   onChange={(e) => setCiudad(e.target.value)}
-                  className="w-full rounded-lg bg-white border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  className="w-full rounded-lg bg-blue-50 border border-white/50 shadow-sm px-4 py3 text-slate-800 placeholder:text-slate-400 outline-none transition focus:ring-2 focus:ring-white focus:border-white"
+                  placeholder="Bucaramanga"              // ciudad
                 />
               </div>
 

@@ -1,285 +1,233 @@
-# TAELCO E-commerce — Estado del Proyecto y Plan de Retoma
+# TAELCO E-commerce — Estado del Proyecto
 
-**Fecha del análisis:** 11 de agosto de 2026
-**Repositorio:** `~/Documents/taelco-ecommerce`
-**Última nota de avance manual:** 18 de junio (historial-avances.txt)
+**Última auditoría:** 18 de septiembre de 2026
+**Repositorio:** github.com/dmvega1004/taelco-ecommerce (privado)
+**Rama:** `main` · 8 commits · local y remoto sincronizados
+
+> Este documento reemplaza la auditoría del 11 de agosto. Aquel análisis encontró un proyecto detenido desde junio, con el menú completo roto y dos semanas de trabajo sin versionar. Todo eso está resuelto.
 
 ---
 
-## 1. Objetivo del proyecto
+## 1. Resumen ejecutivo
 
-Construir un **e-commerce híbrido** para TAELCO que haga dos cosas a la vez:
+TAELCO E-commerce es una tienda de seguridad electrónica y automatización cuyo modelo de negocio real no es vender hardware, sino **usar el hardware como puerta de entrada al servicio de instalación y mantenimiento en Bucaramanga**, donde está el margen.
 
-1. **Vender hardware a nivel nacional** — motores de portón (BFT, LiftMaster, Accessmatic), biometría y control de acceso (ZKTeco), barreras vehiculares y accesorios.
-2. **Vender servicio local como upsell** — instalación profesional, configuración y pólizas de mantenimiento, activadas por geolocalización, exclusivamente en Bucaramanga y su área metropolitana (Floridablanca, Piedecuesta, Girón).
+**Estamos en la Fase 1 (MVP Transaccional).** La Semana 1 y la Semana 2 están cerradas. Falta la Semana 3 completa: checkout, pasarela de pagos, panel de administración y despliegue.
 
-La diferenciación no es el precio: es el **respaldo técnico**. La plataforma debe proyectar *"Ingeniería Premium y Respaldo Local"* — el concepto visual acordado es **"Boutique Técnica"**: mucho espacio en blanco, tipografía limpia, el equipo presentado como pieza de ingeniería (estilo Apple/Tesla), y las especificaciones técnicas exactas disponibles pero sin abrumar.
+La tienda hoy es **navegable, buscable y demostrable**, con 13 productos reales y fichas técnicas de nivel profesional. Lo que todavía **no** puede hacer es cobrar.
 
-### Los dos compradores a satisfacer
+### Métricas
 
-| Perfil | Qué necesita | Dónde se le atiende en la UI |
+| | |
+|---|---|
+| Líneas de código (`src/`) | 3.650 |
+| Rutas públicas | 8 |
+| Componentes | 20 |
+| Productos en catálogo | 13 (+ 3 variantes) |
+| Documentos técnicos publicados | 14 PDF |
+| Migraciones SQL versionadas | 7 |
+| Enlaces rotos | 1 (`/checkout`) |
+| Tipos `any` en el código | 0 |
+
+---
+
+## 2. Arquitectura
+
+### Stack
+
+| Capa | Tecnología |
+|---|---|
+| Framework | Next.js 16.2.4 (App Router) |
+| UI | React 19.2.4 · TypeScript 5 |
+| Estilos | Tailwind CSS v4 con tokens `@theme` |
+| Estado | Zustand 5 con `persist` y migración versionada |
+| Backend | Supabase — PostgreSQL, Auth, Storage, RLS |
+| Iconografía | lucide-react |
+
+Pendientes de la arquitectura original: pasarela de pagos (Wompi o MercadoPago), transportadora (Coordinadora o Servientrega) y despliegue en Vercel. **shadcn/ui nunca se instaló** — todos los componentes están escritos a mano con Tailwind puro, y a estas alturas adoptarlo implicaría reescribir, no acelerar. Decisión razonable dejarlo así.
+
+### Fuentes únicas de verdad
+
+El patrón más valioso que se consolidó en estos sprints: cada dato que aparece en varios lugares vive en **un solo archivo**.
+
+| Archivo | Qué centraliza |
+|---|---|
+| `src/lib/categorias.ts` | Taxonomía completa: 4 categorías, 13 subcategorías, slugs y mapeo a Supabase. Alimenta Navbar, submenú, Footer, portales del Home y las rutas dinámicas |
+| `src/lib/contacto.ts` | Teléfono, WhatsApp, redes sociales, ciudad |
+| `src/lib/utils.ts` | `formatCOP` |
+| `src/types/product.ts` | `Product`, `ProductVariant`, `ProductDocument` |
+| `src/app/globals.css` | Paleta corporativa como tokens de Tailwind |
+
+Agregar una categoría nueva significa editar un array. Cambiar el número de WhatsApp, una línea.
+
+---
+
+## 3. Modelo de datos
+
+Proyecto Supabase `taelco-ecommerce` · plan Free.
+
+### `products` — evolucionó bastante desde el diseño original
+
+Campos originales: `id`, `created_at`, `name`, `description`, `price`, `stock`, `category`, `image_url`, `is_kit`, `active`
+
+**Añadidos durante el desarrollo:**
+
+| Campo | Para qué |
+|---|---|
+| `short_description` | Bajada bajo el título en la ficha |
+| `specifications`, `features`, `includes`, `technologies` | Las cuatro pestañas técnicas |
+| `gallery_urls` (array) | Galería de la ficha |
+| `subcategory` | Segundo nivel de taxonomía |
+| `brand` | ZKTeco, BFT, PPA, ACCESSMATIC |
+| `documents` (JSONB) | Manuales y fichas descargables |
+| `has_variants` | Activa el selector de modelo |
+| `quote_only` | Equipo industrial sin precio publicable |
+
+### `product_variants`
+
+Tabla nueva. Un producto con `has_variants = true` se compra eligiendo modelo: cada variante tiene su precio, SKU, stock, foto y especificaciones propias. Hoy solo la usa la serie InBio Pro Plus (3 modelos).
+
+### `subscribers`
+
+Newsletter. **Con RLS de solo inserción**: cualquiera puede suscribirse, nadie puede leer la lista con la llave pública. Un trigger marca automáticamente `is_local` cuando la ciudad pertenece al área metropolitana — insumo directo para las campañas de instalación de la Fase 2.
+
+### `customers`, `orders`, `order_items`
+
+Creadas y vacías. `order_items` ya tiene `variant_id` y `price_at_purchase`; `orders` tiene `requires_installation`. La base de datos está lista para el checkout antes de que exista el checkout.
+
+### Storage
+
+Dos buckets públicos: `productos` y `documentos`, organizados por carpeta de producto.
+
+---
+
+## 4. Catálogo cargado
+
+13 productos reales con ficha técnica completa, extraída de los datasheets oficiales de cada fabricante.
+
+| Categoría | Subcategoría | Producto |
 |---|---|---|
-| **Administrador de edificio / gerente** | Confianza, "¿me sirve para mi caso?", resultado final | Bloque superior de la ficha (galería, precio, beneficios, CTA) |
-| **Técnico / instalador / ingeniero** | Voltaje, fuerza en N, ciclos/hora, compatibilidad | Bloque inferior de la ficha (pestañas técnicas) |
+| **Control de Acceso** | Paneles de Acceso | Serie InBio Pro Plus (160/260/460) |
+| | Multibiométrico | MB10-VL |
+| | Reconocimiento Facial | SpeedFace-V5L [WiFi] |
+| | Huella | F22 Mifare ID |
+| | Biométrico | FR1500S |
+| | RFID | SCR100 |
+| **Torniquetes** | Trípode | Serie mTS1000 |
+| | Cuerpo Entero | Serie FHT2300 *(bajo cotización)* |
+| **Puertas Automáticas** | Peatonales Automáticas | Kit AVANTI6000Z *(kit)* |
+| **Barreras Vehiculares** | Talanqueras | Barrera K10 24V |
+| **Motores** | Portones Corredizos | Kit BFT ARES BT A1000 *(kit)* |
+| | Portones Seccionados | Motor RAPTOR1200 |
+| | Portones Batientes | Kit BFT Phobos AC A25 |
 
-Esa es la razón de la **"UX Híbrida"**: emoción arriba, razón abajo.
-
----
-
-## 2. Identidad visual (paleta oficial)
-
-| Color | HEX | Uso |
-|---|---|---|
-| **Azul TAELCO** | `#1E88E5` | CTAs principales, enlaces, íconos destacados, foco de inputs |
-| **Carbón TAELCO** | `#1E293B` / `#171717` | Títulos, párrafos, Navbar, Footer |
-| **Cian Robótico** | `#82B2B8` | Badges ("Nuevo Kit", "Envío Gratis"), estados hover suaves |
-| **Blanco / Slate 50** | `#FFFFFF` / `#F8FAFC` | Tarjetas sobre fondo gris ultra claro |
-
-**Tipografía:** Inter (sans-serif geométrica, legibilidad de cifras técnicas en móvil).
-
-**Estrategia fotográfica (diferenciador clave):** dos imágenes por producto — la *foto limpia* (fondo blanco, para el carrito) y la *foto de contexto* ("lifestyle" industrial: el portón instalado, el residente pasando la tarjeta).
+**Control de Acceso está completo** — sus 6 subcategorías tienen producto. Las demás líneas tienen cobertura parcial.
 
 ---
 
-## 3. Stack tecnológico
+## 5. Qué se construyó
 
-### Instalado y en uso
+### Semana 1 — Cerrada ✅
+Entorno, Supabase, tablas, RLS, Storage, identidad visual.
 
-| Capa | Tecnología | Versión |
-|---|---|---|
-| Framework | Next.js (App Router) | 16.2.4 |
-| UI runtime | React / React DOM | 19.2.4 |
-| Lenguaje | TypeScript | ^5 |
-| Estilos | Tailwind CSS | v4 (`@tailwindcss/postcss`) |
-| Estado del carrito | Zustand + middleware `persist` | ^5.0.12 |
-| Backend / BD / Storage | Supabase (PostgreSQL) | `@supabase/supabase-js` ^2.104.1 |
-| Iconografía | lucide-react | ^1.11.0 |
-| Linting | ESLint + eslint-config-next | ^9 |
+### Semana 2 — Cerrada ✅
 
-### Planeado, aún NO instalado
+**Fundación.** Paleta corporativa como tokens de Tailwind v4, tipografía Inter aplicada de verdad (había un `font-family: Arial` heredado del boilerplate que la anulaba en todo el sitio), tipos y utilidades centralizados.
 
-- **shadcn/ui** — figura en los dos documentos de arquitectura; hoy los componentes están escritos a mano con Tailwind puro. *(Decisión pendiente: adoptarlo o seguir a mano.)*
-- **Pasarela de pagos** — Wompi o MercadoPago (mejores tasas de aprobación en Colombia; habilitan Nequi y Daviplata).
-- **Transportadora** — Coordinadora o Servientrega para cálculo de envíos.
-- **Despliegue** — Vercel. Todavía no se ha desplegado nada.
+**Navegación.** Cuatro categorías con ruta dinámica `[slug]`, trece subcategorías con ruta anidada `[slug]/[subslug]`, submenú desplegable con tolerancia de cierre y navegación por teclado, breadcrumbs, catálogo completo en `/tienda`.
 
-> ⚠️ `AGENTS.md` advierte que esta versión de Next.js tiene *breaking changes* respecto a versiones anteriores. Consultar `node_modules/next/dist/docs/` antes de escribir código nuevo.
+**Ficha de producto.** UX híbrida completa: galería con zoom modal, selector de variantes que actualiza precio, SKU, stock e imagen en vivo, cinco pestañas técnicas y descarga de manuales en PDF.
 
----
+**Carrito.** Zustand con `persist` y **migración versionada** — los carritos guardados antes del cambio a variantes se migran solos en lugar de romperse. Cada línea se identifica por variante, no por producto: añadir un InBio160 y un InBio460 crea dos líneas, no una con cantidad 2.
 
-## 4. Modelo de datos (Supabase)
+**Modo cotización.** Los equipos industriales sin precio publicable muestran "Precio bajo cotización" y derivan a WhatsApp con el producto precargado.
 
-Proyecto Supabase: **"TAELCO E-commerce"** — `mlahqkrvymjoqmqlsrmj.supabase.co`
+**Buscador.** Panel con búsqueda en vivo, debounce de 300 ms, protección contra respuestas obsoletas, navegación por flechas, y página de resultados completa.
 
-### Tablas creadas
+**Home.** Rediseñada con lenguaje visual corporativo: etiquetas eyebrow, títulos bicolor, alternancia de layouts, bandas de ancho completo, portales de categoría, sección de respaldo local, kits, barra de confianza y newsletter.
 
-**`products`** — catálogo
-`id` (UUID PK) · `created_at` · `name` · `description` · `price` (numeric) · `stock` (int) · `category` · `image_url` · `is_kit` (bool) · `active` (bool)
+**Identidad.** Footer con bloque de contacto destacado, redes sociales, WhatsApp flotante, datos de contacto centralizados.
 
-*Columnas añadidas después del diseño original* (visibles en el código de la ficha de producto):
-`short_description` · `specifications` · `features` · `includes` · `technologies` · `gallery_urls` (array de texto)
-
-**`customers`** — datos extra del cliente (Supabase Auth maneja credenciales)
-`id` (UUID PK/FK → `auth.users`) · `full_name` · `phone` · `document_id` (cédula/NIT) · `city` · `address`
-
-**`orders`** — pedidos
-`id` · `created_at` · `customer_id` (FK) · `status` (pending/paid/shipped/cancelled) · `total_amount` · `payment_id` · **`requires_installation`** (bool — preparación explícita para la Fase 2)
-
-**`order_items`** — detalle
-`id` · `order_id` (FK) · `product_id` (FK) · `quantity` · `price_at_purchase` *(congela el precio histórico)*
-
-### Seguridad y almacenamiento
-
-- **RLS activo**: lectura pública del catálogo, escritura restringida.
-- **Storage**: bucket público `productos` con las imágenes.
-- **Credenciales**: `.env.local` (fuera de Git) → `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
-- `next.config.ts` ya autoriza el dominio de Supabase en `images.remotePatterns`.
-
-### Productos cargados
-
-Solo **2 productos reales** en la base:
-
-1. Kit 2 Brazos Electromecánicos BFT Phobos AC A25
-2. Motor RAPTOR1200 ACCESSMATIC — $1.399.900
+### Semana 3 — Sin empezar ❌
 
 ---
 
-## 5. Fases del proyecto
+## 6. Análisis crítico
 
-### Fase 1 — MVP Transaccional (Semanas 1–3) ← **ESTAMOS AQUÍ**
-Tienda en línea facturando, con los productos de mayor rotación.
+### 🔴 Bloqueantes para facturar
 
-- Semana 1: entorno, Supabase, tablas, RLS, conexión ✅
-- Semana 2: Zustand, catálogo, ficha de producto, carrito, responsividad 🟡
-- Semana 3: checkout, pasarela, webhook, admin básico, deploy en Vercel ❌
+**1. No existe el checkout.** `/checkout` es la única ruta rota del proyecto, y es justo la que el cliente encuentra al final del embudo. La carpeta existe vacía.
 
-### Fase 2 — Módulo de Servicios y Upsell (Semanas 4–6)
-*"Aquí es donde se activa la verdadera rentabilidad."*
+**2. No hay pasarela de pagos.** Ni Wompi ni MercadoPago integrados. Sin esto no hay transacción.
 
-- Lógica de geolocalización: al detectar Bucaramanga/Floridablanca/Piedecuesta/Girón en el checkout, se despliega dinámicamente **"Añadir instalación profesional por un experto de TAELCO"**.
-- Módulo de agendamiento de visita técnica (bloques de tiempo).
-- Pólizas de mantenimiento preventivo como suscripción anual añadible al carrito.
+**3. No hay webhook de confirmación.** `api/webhooks/pagos` vacío. Sin él, ninguna orden cambia de estado ni descuenta stock.
 
-### Fase 3 — Ecosistema B2B y Expansión (Semana 7+)
+**4. No hay panel de administración.** Las tres carpetas de `(admin)` están vacías. **Toda la gestión del catálogo se hace escribiendo SQL a mano** — que ya causó un incidente real: ejecutar dos veces un script de carga duplicó tres productos. Esto no escala ni es delegable a alguien del equipo de TAELCO.
 
-- **Portal de Aliados**: login para administradores de edificios y técnicos independientes con precios de descuento pre-aplicados.
-- **Facturación electrónica automática**: integración por API con Alegra o Siigo.
-- **Historial de equipos**: recordatorios automáticos por correo/WhatsApp a los 6 y 12 meses — *"Es hora del mantenimiento preventivo de tu motor"*.
+**5. No está desplegado.** El proyecto solo existe en `localhost`. No hay nada que mostrarle a un cliente por enlace.
 
----
+### 🟠 Deuda técnica
 
-## 6. Qué llevamos hasta el momento
+**6. El carrito no valida stock.** `src/lib/store.ts` no conoce el campo `stock`. La validación existe en el botón de la ficha, pero nada impide añadir 50 unidades de un equipo con 3 disponibles usando el control de cantidad del carrito. Es un problema de facturación, no cosmético.
 
-### ✅ Semana 1 — Completa (100%)
+**7. La ficha de producto no exporta metadata.** Todas las demás rutas tienen `generateMetadata`; `/productos/[id]` no. Son las páginas **más importantes para SEO** — cada una debería posicionar por su referencia exacta ("InBio460 Pro Plus precio Colombia"), y hoy todas comparten el título genérico del layout.
 
-- Proyecto Next.js inicializado con TypeScript, ESLint y Tailwind.
-- Estructura de carpetas con *route groups*: `(storefront)` público / `(admin)` privado.
-- Supabase creado, 4 tablas ejecutadas por SQL, políticas RLS aplicadas.
-- Puente de conexión: `.env.local` + `src/lib/supabase.ts`.
-- Bucket público de Storage y columna `gallery_urls` para galerías.
-- Logo con fondo transparente (`logo-taelco.png`) y favicon (`icon.png`).
-- Resuelto el error de hidratación de Next.js (`suppressHydrationWarning`).
+**8. No hay `sitemap.xml` ni `robots.txt`.** Google no tiene mapa del sitio. En un catálogo con 13 fichas y 17 rutas de categoría, eso es indexación perdida.
 
-### 🟡 Semana 2 — Avanzada (~85%)
+**9. Faltan `not-found.tsx`, `error.tsx` y `loading.tsx`.** Un 404 o un fallo de Supabase muestran la pantalla por defecto de Next.js, que rompe por completo la identidad visual.
 
-**El cerebro del carrito** — `src/lib/store.ts`
-Zustand con `persist` sobre localStorage (`taelco-cart-storage`). El carrito sobrevive al cierre del navegador. Acciones: `addItem` (suma cantidad si ya existe), `removeItem`, `updateQuantity` (con piso en 1), `clearCart`, `getTotalItems`.
+**10. Tres rutas del footer apuntan a `#`.** Contacto, Garantías, Envíos y Devoluciones. En un e-commerce, las políticas de envío y garantía no son opcionales: son lo que el comprador revisa antes de pagar, y en Colombia hay obligaciones legales de información al consumidor.
 
-**Navbar** — `src/components/store/Navbar.tsx`
-Sticky. Barra superior en Carbón con teléfono de soporte (+57 313 294 5368). Logo, menú desktop de 4 secciones, íconos de búsqueda/usuario/carrito con **contador dinámico** conectado a Zustand, y menú hamburguesa móvil. Guarda de hidratación con `isMounted`.
+**11. El correo corporativo sigue siendo de relleno.** `contacto@taelco.com.co` está marcado con TODO en `contacto.ts`.
 
-**Home** — `src/app/(storefront)/page.tsx`
-Server Component que consulta `products` en Supabase y renderiza:
-- `HeroCarousel` — 3 diapositivas con rotación automática cada 6 s (Automatización / Seguridad / Respaldo Local).
-- Grid responsivo de `ProductCard` (1 → 2 → 3 → 4 columnas).
-- `TechnologiesSection` — 3 bloques temáticos con 8 tecnologías (biometría multimodal, UHF vehicular, gestión móvil, arranque suave, lógica de control, anti-clonación, sincronización en tiempo real…).
+**12. Sin analítica.** No hay forma de saber qué categorías se visitan, dónde se abandona el embudo ni qué buscan los usuarios que no encuentran nada.
 
-**Tarjeta de producto** — `ProductCard.tsx`
-Badge "Kit Completo", precio formateado en COP, hover elevado, y un **toast animado personalizado** al añadir al carrito (miniatura, confirmación, barra de progreso de 3 s, botón de cierre).
+### 🟡 Menores
 
-**Ficha de producto** — `src/app/(storefront)/productos/[id]/page.tsx`
-Ruta dinámica: un solo "molde" sirve a todo el catálogo. Consulta por `.eq('id', id).single()`, con `notFound()` si no existe. Implementa la UX Híbrida completa:
-- Arriba: `ProductGallery` (rotación automática, miniaturas, modal de zoom a pantalla completa) + categoría en badge + título + descripción corta + precio en Azul TAELCO + barra de confianza (garantía de fábrica, envío nacional) + `AddToCartDetail`.
-- Abajo: `ProductTabs` con 4 pestañas — Descripción / Especificaciones Técnicas / Características e Incluye / Tecnologías.
-
-**Carrito** — `src/app/(storefront)/carrito/page.tsx`
-La página más pulida del proyecto. Estado vacío diseñado, lista con controles ±, eliminar y vaciar, columna derecha *sticky* con subtotal, **envío gratis sobre $500.000 con barra de progreso motivacional**, total, entrega estimada 3–5 días, CTA "Proceder al Pago" y botón secundario "Solicitar Cotización Empresarial" (semilla del B2B de Fase 3).
-
-### ❌ Semana 3 — No iniciada (0%)
-
-Checkout, pasarela de pagos, webhook de confirmación, descuento automático de stock, panel de administración y despliegue.
-
----
-
-## 7. Análisis crítico — hallazgos
-
-### 🔴 Bloqueantes (arreglar primero)
-
-**1. Todos los enlaces del menú principal dan 404.**
-El Navbar apunta a `/categoria/soluciones-integrales`, `/categoria/motores`, `/categoria/control-acceso`, `/servicios` y `/login`. **Ninguna de esas rutas existe.** El HeroCarousel apunta a las mismas rutas inexistentes en sus 3 botones. Hoy la tienda solo es navegable por la Home y las fichas de producto. Este es el problema más grave: la navegación principal está rota de punta a punta.
-
-**2. "Proceder al Pago" lleva a 404.**
-La carpeta `(storefront)/checkout` existe pero está **vacía**. El embudo de compra termina en un muro.
-
-**3. Todo el trabajo está sin commitear.**
-El repositorio tiene **un solo commit**: `"Initial commit from Create Next App"`. Semanas 1 y 2 completas viven únicamente como archivos sin versionar, y no hay repositorio remoto configurado. Un borrado accidental o un fallo de disco elimina el proyecto entero. **Riesgo máximo, esfuerzo mínimo de mitigación.**
-
-**4. Carpetas de arquitectura vacías.**
-`(admin)/dashboard`, `(admin)/inventario`, `(admin)/ordenes` y `api/webhooks/pagos` existen como esqueleto sin un solo archivo.
-
-### 🟠 Deuda técnica de impacto medio
-
-**5. `globals.css` sigue con el boilerplate y pisa la identidad visual.**
-- `body { font-family: Arial, Helvetica, sans-serif; }` **anula la fuente Inter** cargada en `layout.tsx`. Toda la tipografía premium está siendo sustituida por Arial.
-- El bloque `@media (prefers-color-scheme: dark)` fuerza fondo `#0a0a0a` y texto claro en usuarios con modo oscuro del sistema, sin que el resto del diseño esté preparado — resultado impredecible.
-- Las variables `--font-geist-sans` / `--font-geist-mono` apuntan a fuentes que ya no se usan.
-- La paleta corporativa **no está declarada como tokens de Tailwind**: los hexadecimales `#1E88E5` y `#82B2B8` están escritos a mano en cada archivo, mezclados con clases genéricas `blue-600`. Falta una fuente única de verdad.
-
-**6. Inconsistencia de feedback al usuario.**
-`ProductCard` muestra un toast elegante; `AddToCartDetail` (la ficha de producto) usa un `alert()` nativo del navegador. Rompe la estética Boutique Técnica justo en la pantalla de mayor intención de compra.
-
-**7. `<img>` en lugar de `next/image`.**
-`ProductCard` y `ProductGallery` usan etiquetas `<img>` planas, perdiendo optimización, lazy loading y prevención de *layout shift* — pese a que `next.config.ts` **ya tiene configurado** el `remotePatterns` de Supabase precisamente para esto. La página del carrito sí usa `next/image` correctamente.
-
-**8. `<button>` anidado dentro de `<Link>` en `ProductCard`.**
-HTML inválido y anti-patrón de accesibilidad. Funciona hoy gracias a `preventDefault()` + `stopPropagation()`, pero es frágil y afecta a lectores de pantalla y navegación por teclado.
-
-**9. Sin tipado central de producto.**
-`ProductTabs` recibe `product: any`. `ProductCard` define su propio tipo local, incompleto. No existe un `src/types/product.ts` compartido — TypeScript no está protegiendo nada en la capa de datos.
-
-**10. `formatCOP` duplicado tres veces.**
-La misma función de formato de moneda está reescrita en carrito, ficha de producto y (en variante `toLocaleString`) en ProductCard. El `lib/utils.ts` previsto en la arquitectura nunca se creó.
-
-**11. Sin validación de stock.**
-Se puede añadir cantidad ilimitada al carrito sin comparar contra la columna `stock`. La ficha tampoco muestra disponibilidad.
-
-### 🟡 Detalles menores
-
-- Home: el `<h2>` del catálogo está **vacío** — solo se ve el ícono `Zap` sin texto de encabezado.
-- Home: imports sin usar (`ChevronRight`, `ShieldCheck`, `Wrench`) y dos `<section>` anidadas con `max-w` redundante (`7xl` conteniendo `6xl`).
-- **No hay Footer**, aunque el layout lo contempla.
-- **No hay botón flotante de WhatsApp** — identificado en los documentos como *factor crítico de éxito* ("muchas ventas de seguridad electrónica se caen por dudas de compatibilidad").
-- El ícono de búsqueda del Navbar no tiene funcionalidad; el buscador diseñado (con placeholder *"Ej: Motor corredizo, Torniquete, Panel ZKTeco…"*) no se implementó.
-- El SKU mostrado en el carrito es el UUID crudo de Supabase — poco legible para un cliente técnico.
-- Solo 2 productos cargados: insuficiente para validar el diseño del grid o la navegación por categorías.
-- `.DS_Store` presente en varias carpetas (ya ignorado en `.gitignore`).
+- Calidad desigual de las imágenes: algunas extraídas de datasheets a 300 dpi, otras de baja resolución, algunas con fondo blanco quemado y otras con fondo negro que desentona en las tarjetas.
+- Sin pruebas automatizadas. Para un MVP de un desarrollador es defendible; a partir del checkout deja de serlo.
+- El plan Free de Supabase pausa el proyecto tras una semana de inactividad.
 
 ### ✅ Lo que está genuinamente bien
 
-- La **arquitectura de carpetas** es correcta y escalable; los *route groups* separan limpiamente vitrina y administración.
-- La decisión de **ruta dinámica única** para las fichas de producto es la correcta y ya está funcionando.
-- **`requires_installation` y `price_at_purchase`** en el esquema demuestran que la base de datos se diseñó pensando en la Fase 2 y en la integridad histórica. Buen criterio.
-- El **carrito con `persist`** es una decisión de conversión acertada para un nicho donde el cliente investiga durante días.
-- La **página de carrito** está a nivel de producción: el umbral de envío gratis con barra de progreso es una técnica real de aumento de ticket promedio.
-- La separación **Server Components** (consulta de datos) / **Client Components** (interactividad) está aplicada correctamente en toda la app.
-- El **diseño responsivo** está considerado en todos los componentes — acertado, dado que la mayoría de consultas técnicas llegan desde el celular.
+- **La arquitectura de datos se adelantó al producto.** `requires_installation`, `price_at_purchase` y `variant_id` existían antes de necesitarse. Eso evita migraciones dolorosas más adelante.
+- **Las fuentes únicas de verdad.** `categorias.ts` y `contacto.ts` convierten cambios que serían de veinte archivos en cambios de una línea.
+- **La migración del carrito** (`version: 2` + `migrate`) es un detalle de nivel profesional que la mayoría de proyectos omite hasta que rompe la sesión de un usuario real.
+- **El RLS de `subscribers`** protege la lista de correos de ser descargada desde el navegador. Es el tipo de error que suele descubrirse tarde.
+- **Las fichas técnicas son mejores que las de la competencia.** Especificaciones completas del fabricante, manuales descargables, advertencias honestas (el FR1500S declara explícitamente que no funciona sin controlador). Eso es exactamente lo que el informe técnico marcaba como factor crítico de éxito.
+- **Cero `any`** en 3.650 líneas de TypeScript.
 
 ---
 
-## 8. Plan de retoma — orden recomendado
+## 7. Plan para cerrar la Fase 1
 
-### Sprint A — Desbloquear (1–2 días) · *máximo impacto, mínimo esfuerzo*
+### Sprint C — Semana 3 (la que falta)
 
-1. **Commit inmediato + repositorio remoto en GitHub.** Antes de escribir una línea más.
-2. Crear `src/app/(storefront)/categoria/[slug]/page.tsx` — una sola ruta dinámica que consulte `.eq('category', slug)` y sirva a las tres categorías del menú.
-3. Crear `src/app/(storefront)/tienda/page.tsx` — catálogo completo sin filtros.
-4. Crear `src/app/(storefront)/servicios/page.tsx` — landing informativa de respaldo técnico, cobertura en el área metropolitana y CTA a WhatsApp. Prepara el terreno de la Fase 2.
-5. **Limpiar `globals.css`**: eliminar el `font-family: Arial`, retirar el bloque de modo oscuro, y declarar la paleta TAELCO como tokens `@theme` de Tailwind v4.
-6. Añadir **Footer** y **botón flotante de WhatsApp** en `(storefront)/layout.tsx`.
+1. **Metadata dinámica en `/productos/[id]`** — 15 minutos, el mayor retorno de SEO del proyecto.
+2. `sitemap.xml`, `robots.txt`, `not-found.tsx`, `error.tsx`.
+3. **Validación de stock en el store de Zustand.**
+4. Formulario de checkout → tabla `customers`.
+5. Integración de Wompi o MercadoPago.
+6. Webhook de confirmación: actualizar `orders.status` y descontar stock.
+7. **Panel admin mínimo** con Supabase Auth: listado de órdenes y CRUD de productos. Esto elimina el SQL a mano.
+8. Páginas de Garantías, Envíos y Devoluciones, y Contacto.
+9. **Despliegue en Vercel** con las variables de entorno.
+10. Analítica (Vercel Analytics o Google Analytics).
 
-### Sprint B — Cerrar la Semana 2 (2–3 días)
+Al terminar el punto 9 y completar una transacción de prueba de punta a punta, **la Fase 1 queda cerrada** y corresponde el informe completo de cierre.
 
-7. Crear `src/types/product.ts` y `src/lib/utils.ts` (`formatCOP` único); eliminar duplicados y los `any`.
-8. Migrar `<img>` → `next/image` en ProductCard y ProductGallery.
-9. Reemplazar el `alert()` de `AddToCartDetail` por el toast reutilizable; extraer el toast a componente compartido.
-10. Corregir el `<button>` dentro de `<Link>` en ProductCard.
-11. Implementar el buscador del Navbar.
-12. Rediseñar la Home con las **Tarjetas de Portal** ya especificadas (Acceso Peatonal / Acceso Vehicular / Control de Acceso, con subcategorías visibles) y una sección de Destacados.
-13. **Cargar 10–15 productos reales** con sus galerías. Sin catálogo no se puede validar nada.
+### Fase 2 — Servicios y Upsell
+Detección de ciudad en el checkout → toggle de instalación profesional. Agendamiento de visita técnica. Pólizas de mantenimiento.
 
-### Sprint C — Semana 3, cerrar la Fase 1 (1 semana)
-
-14. Formulario de checkout (datos del cliente → tabla `customers`).
-15. Integrar Wompi o MercadoPago.
-16. `api/webhooks/pagos/route.ts` — confirmar pago, actualizar `orders.status`, descontar `stock`.
-17. Panel `(admin)` mínimo: listado de órdenes protegido con Supabase Auth.
-18. Desplegar en Vercel con las variables de entorno.
-
-### Sprint D — Fase 2
-
-19. Detección de ciudad en checkout → toggle de instalación profesional.
-20. Agendamiento de visita técnica y pólizas de mantenimiento.
+### Fase 3 — B2B
+Portal de aliados con precios diferenciales. Facturación electrónica (Alegra o Siigo). Recordatorios automáticos de mantenimiento a los 6 y 12 meses.
 
 ---
 
-## 9. Resumen ejecutivo
+## 8. Conclusión
 
-TAELCO E-commerce es una tienda especializada en seguridad electrónica cuyo verdadero modelo de negocio no es vender hardware, sino **usar el hardware como puerta de entrada al servicio de instalación y mantenimiento local**, que es donde está el margen. La arquitectura ya está diseñada para eso desde la base de datos.
+El proyecto pasó de estar **detenido y sin respaldo** a tener una tienda completa, versionada en GitHub y con catálogo real. La calidad de lo construido es alta y las decisiones de arquitectura son sólidas.
 
-Técnicamente, el proyecto está construido sobre Next.js 16 con App Router, Supabase como backend completo, Zustand para el carrito y Tailwind v4 para una identidad "Boutique Técnica" bien definida.
+Pero hay una asimetría que conviene nombrar: **la vitrina está terminada y la caja registradora no existe.** Todo el trabajo hecho es visible y demostrable, lo que da sensación de avance; el trabajo que falta es invisible pero es el que convierte el proyecto en un negocio.
 
-**Estamos en la Fase 1 (MVP Transaccional), con la Semana 1 cerrada al 100% y la Semana 2 alrededor del 85%.** La calidad de lo construido es alta — el carrito y la ficha de producto están a nivel de producción.
-
-El proyecto está detenido desde el 18 de junio, y el obstáculo real para retomarlo no es de complejidad sino de **continuidad**: hay cuatro rutas de navegación que no existen y hacen que el menú principal completo devuelva 404, y todo el trabajo de dos semanas está sin commitear. Ambas cosas se resuelven en un par de días y devuelven el proyecto a un estado demostrable.
-
-**Siguiente acción concreta: hacer el commit y crear las rutas de categoría y servicios.**
+El siguiente paso más valioso no es agregar más productos ni pulir más pantallas. Es **el checkout y el despliegue** — porque hasta que esos existan, esto es un catálogo muy bien hecho, no un e-commerce.
