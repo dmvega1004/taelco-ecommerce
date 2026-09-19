@@ -73,7 +73,10 @@ export default function CarritoPage() {
 
           {/* ── COLUMNA IZQUIERDA: Lista de productos ── */}
           <div className="lg:col-span-2 flex flex-col gap-4">
-            {items.map((item) => (
+            {items.map((item) => {
+              const enTope = item.quantity >= item.stock;
+
+              return (
               <div
                 key={item.id}
                 className="bg-white rounded-xl border border-slate-200 p-4 sm:p-5 flex gap-4 shadow-sm hover:shadow-md transition-shadow"
@@ -127,25 +130,31 @@ export default function CarritoPage() {
 
                   {/* Control de cantidad + subtotal por ítem */}
                   <div className="flex items-center justify-between mt-3">
-                    <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                        disabled={item.quantity <= 1}
-                        className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white hover:shadow-sm transition-all text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
-                        aria-label="Reducir cantidad"
-                      >
-                        <Minus size={14} />
-                      </button>
-                      <span className="w-8 text-center font-bold text-slate-800 text-sm">
-                        {item.quantity}
-                      </span>
-                      <button
-                        onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                        className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white hover:shadow-sm transition-all text-slate-700"
-                        aria-label="Aumentar cantidad"
-                      >
-                        <Plus size={14} />
-                      </button>
+                    <div className="flex flex-col items-start gap-1">
+                      <div className="flex items-center gap-1 bg-slate-100 rounded-lg p-1">
+                        <button
+                          onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                          disabled={item.quantity <= 1}
+                          className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white hover:shadow-sm transition-all text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                          aria-label="Reducir cantidad"
+                        >
+                          <Minus size={14} />
+                        </button>
+                        <span className="w-8 text-center font-bold text-slate-800 text-sm">
+                          {item.quantity}
+                        </span>
+                        <button
+                          onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                          disabled={enTope}
+                          className="w-8 h-8 flex items-center justify-center rounded-md hover:bg-white hover:shadow-sm transition-all text-slate-700 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:shadow-none"
+                          aria-label="Aumentar cantidad"
+                        >
+                          <Plus size={14} />
+                        </button>
+                      </div>
+                      {enTope && (
+                        <p className="text-xs font-medium text-taelco-cian-dark">Máximo disponible</p>
+                      )}
                     </div>
                     <p className="text-slate-600 text-sm font-medium">
                       Subtotal:{" "}
@@ -156,7 +165,8 @@ export default function CarritoPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
 
             {/* Botón vaciar carrito */}
             <button

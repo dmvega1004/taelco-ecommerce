@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageCircle, ShoppingCart } from 'lucide-react';
+import { MessageCircle, Settings2, ShoppingCart } from 'lucide-react';
 import { useCartStore } from '@/lib/store';
 import { useCallback } from 'react';
 import Link from 'next/link';
@@ -16,13 +16,20 @@ export default function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((state) => state.addItem);
   const { toastProduct, mostrarToast, cerrarToast } = useCartToast();
 
+  // Igual que en ProductDetail, quote_only tiene prioridad sobre has_variants
+  const tieneVariantes = product.has_variants && !product.quote_only;
+
   const handleAddToCart = useCallback(() => {
+    // Un producto con variantes nunca se agrega desde la tarjeta: hay que elegir modelo en la ficha
+    if (product.has_variants) return;
+
     addItem({
       id: product.id,
       productId: product.id,
       name: product.name,
       price: product.price,
       quantity: 1,
+      stock: product.stock,
       image_url: product.image_url,
     });
 
@@ -61,6 +68,11 @@ export default function ProductCard({ product }: { product: Product }) {
                 Cotización
               </span>
             )}
+            {tieneVariantes && (
+              <span className="absolute top-3 right-3 z-10 bg-taelco-cian text-white text-[10px] font-black uppercase px-2 py-1 rounded shadow-md">
+                Varios modelos
+              </span>
+            )}
             {product.image_url ? (
               <Image
                 src={product.image_url}
@@ -91,9 +103,16 @@ export default function ProductCard({ product }: { product: Product }) {
                     Bajo cotización
                   </p>
                 ) : (
-                  <p className="text-2xl font-black text-slate-900">
-                    {formatCOP(product.price)}
-                  </p>
+                  <>
+                    {tieneVariantes && (
+                      <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                        Desde
+                      </span>
+                    )}
+                    <p className="text-2xl font-black text-slate-900">
+                      {formatCOP(product.price)}
+                    </p>
+                  </>
                 )}
               </div>
             </div>
@@ -111,6 +130,15 @@ export default function ProductCard({ product }: { product: Product }) {
               <MessageCircle size={18} />
               Solicitar cotización
             </a>
+          ) : tieneVariantes ? (
+            // Hermano del <Link> de arriba (no hijo), así que no hay enlaces anidados
+            <Link
+              href={`/productos/${product.id}`}
+              className="relative z-10 w-full bg-slate-900 hover:bg-blue-600 text-white font-bold py-2.5 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"
+            >
+              <Settings2 size={18} />
+              Elegir modelo
+            </Link>
           ) : (
             <button
               onClick={handleAddToCart}

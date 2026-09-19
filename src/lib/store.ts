@@ -11,17 +11,22 @@ export type CartItem = {
   name: string;
   price: number;
   quantity: number;
+  stock: number;       // unidades disponibles de esta línea (de la variante si aplica); tope de la cantidad
   image_url?: string;
 }
 
-// Forma de los ítems guardados por versiones anteriores del carrito (sin productId/variante)
-type CartItemV1 = {
-  id: string;
-  name: string;
-  price: number;
-  quantity: number;
-  image_url?: string;
+// Forma de los ítems guardados por versiones anteriores del carrito (sin productId/variante/stock)
+type PersistedItem = Omit<CartItem, 'productId' | 'stock'> & {
+  productId?: string;
+  stock?: number;
 }
+
+// Stock asignado a ítems guardados antes de que el carrito conociera el stock.
+// Es alto a propósito: no debe recortar carritos existentes; se corrige al volver a agregar el producto.
+const DEFAULT_STOCK = 999;
+
+// Un ítem siempre puede tener al menos 1 unidad, aunque el stock reportado sea 0
+const limiteDe = (stock: number) => Math.max(1, stock);
 
 // Definimos las acciones que nuestro carrito podrá hacer
 interface CartState {
@@ -43,19 +48,24 @@ export const useCartStore = create<CartState>()(
         return get().items.reduce((total, item) => total + item.quantity, 0);
       },
       updateQuantity: (id, quantity) => set((state) => ({
-  items: state.items.map((i) =>
-    i.id === id ? { ...i, quantity: Math.max(1, quantity) } : i
-  ),
-})),
+        items: state.items.map((i) =>
+          i.id === id
+            ? { ...i, quantity: Math.min(Math.max(1, quantity), limiteDe(i.stock)) }
+            : i
+        ),
+      })),
 
       addItem: (item) => set((state) => {
         // Verificamos si esta línea (producto o variante puntual) ya está en el carrito
         const existingItem = state.items.find((i) => i.id === item.id);
         if (existingItem) {
-          // Si existe, le sumamos 1 a la cantidad
+          // Si existe, sumamos 1 sin superar el stock. Se adopta el stock recién recibido
+          // porque viene de la ficha del producto y es más fresco que el guardado.
           return {
             items: state.items.map((i) =>
-              i.id === item.id ? { ...i, quantity: i.quantity + 1 } : i
+              i.id === item.id
+                ? { ...i, stock: item.stock, quantity: Math.min(i.quantity + 1, limiteDe(item.stock)) }
+                : i
             ),
           };
         }
@@ -71,23 +81,23 @@ export const useCartStore = create<CartState>()(
     }),
     {
       name: 'taelco-cart-storage', // Nombre que tendrá en el LocalStorage
-      version: 2,
-      // Los carritos guardados antes de soportar variantes no tienen `productId`.
-      // Sin esta migración, sus enlaces a /productos/[id] quedarían rotos.
+      version: 3,
+      // v2: los carritos anteriores a las variantes no tienen `productId`; sin él,
+      //     sus enlaces a /productos/[id] quedarían rotos.
+      // v3: los carritos anteriores a la validación de stock no tienen `stock`.
       migrate: (persistedState, version) => {
-        const state = persistedState as { items?: CartItemV1[] } | undefined;
+        const state = persistedState as { items?: PersistedItem[] } | undefined;
+        let items = state?.items ?? [];
 
         if (version < 2) {
-          return {
-            ...state,
-            items: (state?.items ?? []).map((item) => ({
-              ...item,
-              productId: item.id,
-            })),
-          } as CartState;
+          items = items.map((item) => ({ ...item, productId: item.productId ?? item.id }));
         }
 
-        return persistedState as CartState;
+        if (version < 3) {
+          items = items.map((item) => ({ ...item, stock: item.stock ?? DEFAULT_STOCK }));
+        }
+
+        return { ...state, items } as CartState;
       },
     }
   )

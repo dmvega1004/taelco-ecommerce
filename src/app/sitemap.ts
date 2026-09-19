@@ -1,0 +1,45 @@
+import type { MetadataRoute } from 'next'
+import { supabase } from '@/lib/supabase'
+import { CATEGORIAS } from '@/lib/categorias'
+import { SITE_URL } from '@/lib/site'
+
+// Sin esto el sitemap se congela en el build y los productos nuevos no aparecen
+export const revalidate = 300
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios'].map((ruta) => ({
+    url: `${SITE_URL}${ruta === '/' ? '' : ruta}`,
+    changeFrequency: 'weekly',
+    priority: ruta === '/' ? 1 : 0.8,
+  }))
+
+  const rutasCategoria: MetadataRoute.Sitemap = CATEGORIAS.flatMap((categoria) => [
+    {
+      url: `${SITE_URL}/categoria/${categoria.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.7,
+    },
+    ...categoria.subcategorias.map((sub) => ({
+      url: `${SITE_URL}/categoria/${categoria.slug}/${sub.slug}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.6,
+    })),
+  ])
+
+  const { data: productos, error } = await supabase
+    .from('products')
+    .select('id, created_at')
+    .eq('active', true)
+    .returns<{ id: string; created_at: string }[]>()
+
+  if (error) console.error('[Supabase]', 'sitemap products.select', error)
+
+  const rutasProducto: MetadataRoute.Sitemap = (productos ?? []).map((producto) => ({
+    url: `${SITE_URL}/productos/${producto.id}`,
+    lastModified: new Date(producto.created_at),
+    changeFrequency: 'weekly',
+    priority: 0.5,
+  }))
+
+  return [...rutasEstaticas, ...rutasCategoria, ...rutasProducto]
+}

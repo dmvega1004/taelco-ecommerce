@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
 // 1. Inicializamos la fuente tipográfica limpia
@@ -7,6 +8,8 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 // 2. Configuración SEO para que Google te encuentre
 export const metadata: Metadata = {
+  // Resuelve las URLs relativas de Open Graph a absolutas
+  metadataBase: new URL(SITE_URL),
   title: "TAELCO E-commerce | Seguridad Electrónica",
   description: "Equipos premium de automatización, motores BFT, LiftMaster y biometría.",
 };

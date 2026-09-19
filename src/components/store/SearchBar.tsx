@@ -52,6 +52,8 @@ export default function SearchBar({ isOpen, onClose }: SearchBarProps) {
       .limit(8)
       .returns<Product[]>()
 
+    if (error) console.error('[Supabase]', `SearchBar products.select q="${termino}"`, error)
+
     if (requestId !== requestIdRef.current) return
 
     setLoading(false)

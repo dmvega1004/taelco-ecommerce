@@ -23,8 +23,11 @@ const CTA_WHATSAPP_URL = whatsappUrl(
   'Hola, necesito una cotización para un proyecto a la medida (torniquetes, barreras vehiculares o sistema de acceso).'
 )
 
+// Regenera la página en segundo plano cada 5 minutos para reflejar productos nuevos
+export const revalidate = 300
+
 export default async function StorefrontPage() {
-  const { data: destacados } = await supabase
+  const { data: destacados, error: destacadosError } = await supabase
     .from('products')
     .select('*')
     .eq('active', true)
@@ -32,13 +35,17 @@ export default async function StorefrontPage() {
     .limit(4)
     .returns<Product[]>()
 
-  const { data: kits } = await supabase
+  if (destacadosError) console.error('[Supabase]', 'home products.select destacados', destacadosError)
+
+  const { data: kits, error: kitsError } = await supabase
     .from('products')
     .select('*')
     .eq('is_kit', true)
     .eq('active', true)
     .limit(3)
     .returns<Product[]>()
+
+  if (kitsError) console.error('[Supabase]', 'home products.select kits', kitsError)
 
   return (
     <main className="min-h-screen bg-slate-50">

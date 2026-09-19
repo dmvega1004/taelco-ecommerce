@@ -40,6 +40,8 @@ export default async function BusquedaPage({ searchParams }: Props) {
       )
       .returns<Product[]>()
 
+    if (error) console.error('[Supabase]', `busqueda products.select q="${termino}"`, error)
+
     products = !error && data ? data : []
   }
 

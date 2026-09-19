@@ -11,6 +11,9 @@ type Props = {
   params: Promise<{ slug: string; subslug: string }>
 }
 
+// Regenera la página en segundo plano cada 5 minutos para reflejar productos nuevos
+export const revalidate = 300
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, subslug } = await params
   const categoria = getCategoriaBySlug(slug)
@@ -50,6 +53,8 @@ export default async function SubcategoriaPage({ params }: Props) {
     .eq('subcategory', subcategoria.dbValue)
     .eq('active', true)
     .returns<Product[]>()
+
+  if (error) console.error('[Supabase]', `categoria/${slug}/${subslug} products.select`, error)
 
   return (
     <main className="min-h-screen bg-slate-50 py-12">

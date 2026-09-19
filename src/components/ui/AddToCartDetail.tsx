@@ -25,6 +25,7 @@ export default function AddToCartDetail({ product }: AddToCartDetailProps) {
       name: product.name,
       price: product.price,
       quantity: 1,
+      stock: product.stock,
       image_url: product.image_url,
     });
 

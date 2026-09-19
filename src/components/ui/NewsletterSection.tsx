@@ -28,6 +28,7 @@ export default function NewsletterSection() {
     })
 
     if (error) {
+      console.error('[Supabase]', 'subscribers.insert', error)
       setErrorMsg(
         error.code === '23505'
           ? 'Este correo ya está suscrito'

@@ -41,6 +41,7 @@ export default function VariantSelector({
       name: product.name,
       price: selectedVariant.price,
       quantity: 1,
+      stock: selectedVariant.stock,
       image_url: imagen,
     });
 

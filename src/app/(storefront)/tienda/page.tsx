@@ -8,12 +8,17 @@ export const metadata: Metadata = {
   description: 'Explora todo el catálogo de motorización, control de acceso y biometría de TAELCO.',
 }
 
+// Regenera la página en segundo plano cada 5 minutos para reflejar productos nuevos
+export const revalidate = 300
+
 export default async function TiendaPage() {
   const { data: products, error } = await supabase
     .from('products')
     .select('*')
     .eq('active', true)
     .returns<Product[]>()
+
+  if (error) console.error('[Supabase]', 'tienda products.select', error)
 
   const total = products?.length ?? 0
 
