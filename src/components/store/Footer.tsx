@@ -7,9 +7,9 @@ import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
 const ENLACES_EMPRESA = [
   { label: "Servicio Técnico", href: "/servicios" },
-  { label: "Contacto", href: "#" }, // TODO: crear página /contacto
-  { label: "Garantías", href: "#" }, // TODO: crear página /garantias
-  { label: "Envíos y Devoluciones", href: "#" }, // TODO: crear página /envios-devoluciones
+  { label: "Contacto", href: "/contacto" },
+  { label: "Garantías", href: "/garantias" },
+  { label: "Envíos y Devoluciones", href: "/envios-devoluciones" },
 ];
 
 const MARCAS = ["ZKTeco", "BFT", "LiftMaster", "Accessmatic"];

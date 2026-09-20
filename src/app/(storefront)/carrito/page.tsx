@@ -1,15 +1,18 @@
 "use client"
 
+import { useState } from "react";
 import { useCartStore } from "@/lib/store";
 import Image from "next/image";
 import Link from "next/link";
-import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, Package } from "lucide-react";
+import { Trash2, Plus, Minus, ShoppingBag, ArrowLeft, Package, Info } from "lucide-react";
 import { formatCOP } from "@/lib/utils";
 import { useHasMounted } from "@/hooks/useHasMounted";
+import QuoteRequestModal from "@/components/checkout/QuoteRequestModal";
 
 export default function CarritoPage() {
   const { items, removeItem, updateQuantity, clearCart, getTotalItems } = useCartStore();
   const isMounted = useHasMounted();
+  const [cotizacionAbierta, setCotizacionAbierta] = useState(false);
 
   // Evita el error de hidratación de Next.js
   if (!isMounted) {
@@ -21,8 +24,6 @@ export default function CarritoPage() {
   }
 
   const subtotal = items.reduce((acc, item) => acc + item.price * item.quantity, 0);
-  const envio = subtotal > 500000 ? 0 : 25000;
-  const total = subtotal + envio;
 
   // ─── CARRITO VACÍO ────────────────────────────────────────────────────────
   if (items.length === 0) {
@@ -191,35 +192,25 @@ export default function CarritoPage() {
                   <span className="font-medium text-slate-800">{formatCOP(subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-slate-600">
-                  <span>Envío estimado</span>
-                  <span className={`font-medium ${envio === 0 ? "text-green-600" : "text-slate-800"}`}>
-                    {envio === 0 ? "¡Gratis!" : formatCOP(envio)}
+                  <span className="inline-flex items-center gap-1.5">
+                    <Info size={14} className="text-taelco-cian-dark flex-shrink-0" />
+                    Envío
                   </span>
+                  <span className="font-semibold text-taelco-cian-dark">Por cotizar</span>
                 </div>
+                <p className="-mt-1 text-xs text-slate-500 leading-relaxed">
+                  El flete se calcula según peso, volumen y destino. Te lo confirmamos antes del despacho.
+                </p>
 
-                {/* Barra de progreso de envío gratis */}
-                {envio > 0 && (
-                  <div className="mt-1 bg-slate-50 rounded-lg p-3 border border-slate-100">
-                    <p className="text-xs text-slate-500 mb-2">
-                      Agrega{" "}
-                      <span className="font-semibold text-slate-700">
-                        {formatCOP(500000 - subtotal)}
-                      </span>{" "}
-                      más y obtén envío gratis
-                    </p>
-                    <div className="w-full bg-slate-200 rounded-full h-1.5">
-                      <div
-                        className="bg-[#1E88E5] h-1.5 rounded-full transition-all duration-500"
-                        style={{ width: `${Math.min((subtotal / 500000) * 100, 100)}%` }}
-                      />
-                    </div>
+                {/* Total: solo productos */}
+                <div className="pt-4 mt-1 border-t border-slate-200">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-slate-900 text-base">Total</span>
+                    <span className="font-bold text-slate-900 text-xl">{formatCOP(subtotal)}</span>
                   </div>
-                )}
-
-                {/* Total */}
-                <div className="flex justify-between pt-4 mt-1 border-t border-slate-200">
-                  <span className="font-bold text-slate-900 text-base">Total</span>
-                  <span className="font-bold text-slate-900 text-xl">{formatCOP(total)}</span>
+                  <p className="mt-1 text-xs text-slate-400 text-right">
+                    Valor de los productos. No incluye el envío.
+                  </p>
                 </div>
               </div>
 
@@ -239,7 +230,10 @@ export default function CarritoPage() {
               </Link>
 
               {/* Botón secundario B2B */}
-              <button className="mt-3 w-full inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-[#82B2B8] hover:bg-[#82B2B8]/5 hover:text-[#82B2B8] text-slate-700 font-semibold py-3 rounded-xl transition-all text-sm">
+              <button
+                onClick={() => setCotizacionAbierta(true)}
+                className="mt-3 w-full inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-[#82B2B8] hover:bg-[#82B2B8]/5 hover:text-[#82B2B8] text-slate-700 font-semibold py-3 rounded-xl transition-all text-sm"
+              >
                 Solicitar Cotización Empresarial
               </button>
 
@@ -252,6 +246,8 @@ export default function CarritoPage() {
 
         </div>
       </div>
+
+      <QuoteRequestModal open={cotizacionAbierta} onClose={() => setCotizacionAbierta(false)} />
     </div>
   );
 }

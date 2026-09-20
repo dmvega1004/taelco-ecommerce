@@ -7,10 +7,16 @@ import { SITE_URL } from '@/lib/site'
 export const revalidate = 300
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios'].map((ruta) => ({
+  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios', '/contacto'].map((ruta) => ({
     url: `${SITE_URL}${ruta === '/' ? '' : ruta}`,
     changeFrequency: 'weekly',
     priority: ruta === '/' ? 1 : 0.8,
+  }))
+
+  const rutasLegales: MetadataRoute.Sitemap = ['/garantias', '/envios-devoluciones'].map((ruta) => ({
+    url: `${SITE_URL}${ruta}`,
+    changeFrequency: 'monthly',
+    priority: 0.3,
   }))
 
   const rutasCategoria: MetadataRoute.Sitemap = CATEGORIAS.flatMap((categoria) => [
@@ -41,5 +47,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...rutasEstaticas, ...rutasCategoria, ...rutasProducto]
+  return [...rutasEstaticas, ...rutasLegales, ...rutasCategoria, ...rutasProducto]
 }
