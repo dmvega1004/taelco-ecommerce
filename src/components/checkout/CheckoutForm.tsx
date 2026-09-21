@@ -8,10 +8,14 @@ import { useRouter } from 'next/navigation'
 import { Info, Loader2, Lock, Package, TriangleAlert, Wrench } from 'lucide-react'
 import { useCartStore } from '@/lib/store'
 import { useHasMounted } from '@/hooks/useHasMounted'
+import { useFormTimestamp } from '@/hooks/useFormTimestamp'
+import HoneypotField from '@/components/ui/HoneypotField'
 import { formatCOP } from '@/lib/utils'
+import { whatsappUrl } from '@/lib/contacto'
 import { crearOrden } from '@/app/(storefront)/checkout/actions'
 import {
   DEPARTAMENTOS,
+  ERROR_ANTISPAM,
   FORMULARIO_VACIO,
   TIPOS_DOCUMENTO,
   esAreaCobertura,
@@ -70,6 +74,8 @@ export default function CheckoutForm() {
   const [errorServidor, setErrorServidor] = useState('')
   const [enviando, setEnviando] = useState(false)
   const alertaRef = useRef<HTMLDivElement>(null)
+  const honeypotRef = useRef<HTMLInputElement>(null)
+  const marcaTiempo = useFormTimestamp()
 
   // Sin productos no hay nada que pagar
   useEffect(() => {
@@ -143,7 +149,12 @@ export default function CheckoutForm() {
           productId: item.productId,
           variantId: item.variantId,
           quantity: item.quantity,
-        }))
+        })),
+        {
+          honeypot: honeypotRef.current?.value ?? '',
+          timestamp: marcaTiempo?.timestamp,
+          firma: marcaTiempo?.firma,
+        }
       )
 
       if (!resultado.ok) {
@@ -170,6 +181,8 @@ export default function CheckoutForm() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       {/* ── COLUMNA IZQUIERDA: Formulario ── */}
       <form id="checkout-form" onSubmit={handleSubmit} noValidate className="lg:col-span-2 flex flex-col gap-6">
+        <HoneypotField ref={honeypotRef} />
+
         {errorServidor && (
           <div
             ref={alertaRef}
@@ -180,9 +193,20 @@ export default function CheckoutForm() {
             <div>
               <p className="font-semibold">No pudimos crear tu pedido</p>
               <p className="mt-0.5">{errorServidor}</p>
-              <Link href="/carrito" className="mt-2 inline-block font-semibold underline hover:text-red-900">
-                Volver al carrito
-              </Link>
+              {errorServidor === ERROR_ANTISPAM ? (
+                <a
+                  href={whatsappUrl('Hola, intenté hacer un pedido en la tienda y no pude completarlo.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 inline-flex items-center gap-1.5 font-semibold underline hover:text-red-900"
+                >
+                  Escribir por WhatsApp
+                </a>
+              ) : (
+                <Link href="/carrito" className="mt-2 inline-block font-semibold underline hover:text-red-900">
+                  Volver al carrito
+                </Link>
+              )}
             </div>
           </div>
         )}
@@ -364,6 +388,14 @@ export default function CheckoutForm() {
 
           <p className="mt-3 text-center text-xs text-slate-500 leading-relaxed">
             Tu pedido quedará pendiente de pago. Te contactaremos para coordinar el pago y el flete.
+          </p>
+
+          <p className="mt-2 text-center text-xs text-slate-400 leading-relaxed">
+            Al confirmar tu pedido, tus datos se tratarán conforme a nuestra{' '}
+            <Link href="/privacidad" className="font-medium text-slate-500 underline hover:text-taelco-azul">
+              política de privacidad
+            </Link>
+            .
           </p>
 
           <Link

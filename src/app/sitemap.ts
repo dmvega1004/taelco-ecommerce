@@ -13,7 +13,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: ruta === '/' ? 1 : 0.8,
   }))
 
-  const rutasLegales: MetadataRoute.Sitemap = ['/garantias', '/envios-devoluciones'].map((ruta) => ({
+  const rutasLegales: MetadataRoute.Sitemap = ['/garantias', '/envios-devoluciones', '/privacidad'].map((ruta) => ({
     url: `${SITE_URL}${ruta}`,
     changeFrequency: 'monthly',
     priority: 0.3,

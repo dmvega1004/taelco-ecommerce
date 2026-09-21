@@ -1,10 +1,13 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import Image from 'next/image'
+import Link from 'next/link'
 import { CheckCircle, Loader2 } from 'lucide-react'
-import { supabase } from '@/lib/supabase'
+import { suscribirNewsletter } from '@/app/(storefront)/newsletter-actions'
+import { useFormTimestamp } from '@/hooks/useFormTimestamp'
+import HoneypotField from '@/components/ui/HoneypotField'
 
 type Estado = 'idle' | 'enviando' | 'exito' | 'error'
 
@@ -15,25 +18,25 @@ export default function NewsletterSection() {
   const [estado, setEstado] = useState<Estado>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
+  const honeypotRef = useRef<HTMLInputElement>(null)
+  const marcaTiempo = useFormTimestamp()
+
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
     setEstado('enviando')
     setErrorMsg('')
 
-    const { error } = await supabase.from('subscribers').insert({
-      full_name: nombre.trim(),
-      email: email.trim(),
-      city: ciudad.trim() || null,
-      source: 'home',
-    })
+    const resultado = await suscribirNewsletter(
+      { nombre, email, ciudad },
+      {
+        honeypot: honeypotRef.current?.value ?? '',
+        timestamp: marcaTiempo?.timestamp,
+        firma: marcaTiempo?.firma,
+      }
+    )
 
-    if (error) {
-      console.error('[Supabase]', 'subscribers.insert', error)
-      setErrorMsg(
-        error.code === '23505'
-          ? 'Este correo ya está suscrito'
-          : 'No pudimos procesar tu suscripción. Intenta de nuevo en unos minutos.'
-      )
+    if (!resultado.ok) {
+      setErrorMsg(resultado.error)
       setEstado('error')
       return
     }
@@ -61,6 +64,8 @@ export default function NewsletterSection() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+              <HoneypotField ref={honeypotRef} />
+
               <div>
                 <label className="block text-sm font-semibold text-white mb-1.5" htmlFor="newsletter-nombre">
                   Nombre y apellido
@@ -124,7 +129,11 @@ export default function NewsletterSection() {
 
               <p className="text-xs text-blue-100/80 leading-relaxed">
                 Al suscribirte autorizas a TAELCO a tratar tus datos para el envío de información
-                comercial y técnica. Puedes darte de baja en cualquier momento.
+                comercial y técnica, conforme a nuestra{' '}
+                <Link href="/privacidad" className="underline hover:text-white">
+                  política de privacidad
+                </Link>
+                . Puedes darte de baja en cualquier momento.
               </p>
             </form>
           )}

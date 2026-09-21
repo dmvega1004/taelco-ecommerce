@@ -46,6 +46,15 @@ export type CrearOrdenResult =
   | { ok: true; orderNumber: string; orderId: string; token: string }
   | { ok: false; error: string; fieldErrors?: CheckoutErrors }
 
+// Mensaje exacto que devuelve la Server Action cuando el antispam detecta un bot.
+// Aquí a diferencia de newsletter, contacto y cotización, un falso positivo tiene
+// consecuencias graves (el cliente cree que compró y no hay ninguna orden), así que
+// el checkout no finge éxito: muestra este error con salida por WhatsApp. Se comparte
+// como constante (en vez de un texto suelto) para que la Server Action y el formulario
+// lo reconozcan de forma exacta y así mostrar el botón de WhatsApp junto al mensaje.
+export const ERROR_ANTISPAM =
+  'No pudimos procesar tu pedido. Por favor escríbenos por WhatsApp y lo completamos contigo.'
+
 export const FORMULARIO_VACIO: CheckoutFormData = {
   tipoDocumento: '',
   numeroDocumento: '',

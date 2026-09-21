@@ -1,9 +1,12 @@
 'use client'
 
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
+import Link from 'next/link'
 import { CheckCircle, Loader2, Send, TriangleAlert } from 'lucide-react'
 import { crearMensajeContacto } from '@/app/(storefront)/contacto/actions'
+import { useFormTimestamp } from '@/hooks/useFormTimestamp'
+import HoneypotField from '@/components/ui/HoneypotField'
 import {
   ASUNTOS,
   FORMULARIO_CONTACTO_VACIO,
@@ -59,6 +62,9 @@ export default function ContactForm() {
   const [enviando, setEnviando] = useState(false)
   const [enviado, setEnviado] = useState(false)
 
+  const honeypotRef = useRef<HTMLInputElement>(null)
+  const marcaTiempo = useFormTimestamp()
+
   const actualizar = (campo: keyof ContactFormData) => (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => {
@@ -104,7 +110,11 @@ export default function ContactForm() {
     setEnviando(true)
 
     try {
-      const resultado = await crearMensajeContacto(datos)
+      const resultado = await crearMensajeContacto(datos, {
+        honeypot: honeypotRef.current?.value ?? '',
+        timestamp: marcaTiempo?.timestamp,
+        firma: marcaTiempo?.firma,
+      })
 
       if (!resultado.ok) {
         setErrorServidor(resultado.error)
@@ -146,6 +156,8 @@ export default function ContactForm() {
       )}
 
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+        <HoneypotField ref={honeypotRef} />
+
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Campo campo="nombre" label="Nombre" error={errores.nombre}>
             <input {...propsCampo('nombre')} type="text" autoComplete="name" placeholder="Ej: Carlos Ramírez" />
@@ -185,6 +197,14 @@ export default function ContactForm() {
           {enviando ? <Loader2 size={20} className="animate-spin" /> : <Send size={18} />}
           {enviando ? 'Enviando…' : 'Enviar mensaje'}
         </button>
+
+        <p className="text-xs text-slate-400 leading-relaxed">
+          Al enviar este formulario, tus datos se tratarán conforme a nuestra{' '}
+          <Link href="/privacidad" className="font-medium text-slate-500 underline hover:text-taelco-azul">
+            política de privacidad
+          </Link>
+          .
+        </p>
       </form>
     </div>
   )

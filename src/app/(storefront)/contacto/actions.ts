@@ -1,6 +1,8 @@
 'use server'
 
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
+import { enviarNotificacion } from '@/lib/email'
 import {
   normalizarFormularioContacto,
   validarContacto,
@@ -13,8 +15,19 @@ import {
 const ERROR_GENERICO =
   'No pudimos enviar tu mensaje en este momento. Intenta de nuevo en unos minutos o escríbenos por WhatsApp.'
 
-export async function crearMensajeContacto(formulario: unknown): Promise<CrearMensajeResult> {
+export async function crearMensajeContacto(formulario: unknown, antispam: AntispamPayload): Promise<CrearMensajeResult> {
   try {
+    const proteccion = await protegerFormulario('contact', antispam)
+
+    if (proteccion.accion === 'bloquear') {
+      return { ok: false, error: proteccion.error }
+    }
+
+    // Un bot recibe la misma respuesta de éxito que un envío real, pero no se guarda nada.
+    if (proteccion.accion === 'bot') {
+      return { ok: true }
+    }
+
     // Validar los datos del formulario otra vez, ahora en el servidor
     const datos = normalizarFormularioContacto(formulario)
     const fieldErrors = validarContacto(datos)
@@ -38,6 +51,18 @@ export async function crearMensajeContacto(formulario: unknown): Promise<CrearMe
       console.error('[Supabase]', 'contact_messages.insert', error)
       return { ok: false, error: ERROR_GENERICO }
     }
+
+    await enviarNotificacion({
+      asunto: `Nuevo mensaje de contacto: ${datos.asunto || 'sin asunto'}`,
+      titulo: 'Nuevo mensaje de contacto',
+      lineas: [
+        { etiqueta: 'Nombre', valor: datos.nombre },
+        { etiqueta: 'Correo', valor: datos.email },
+        { etiqueta: 'Teléfono', valor: datos.telefono || '—' },
+        { etiqueta: 'Asunto', valor: datos.asunto || '—' },
+        { etiqueta: 'Mensaje', valor: datos.mensaje },
+      ],
+    })
 
     return { ok: true }
   } catch (error) {

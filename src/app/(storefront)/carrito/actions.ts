@@ -1,6 +1,9 @@
 'use server'
 
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
+import { enviarNotificacion } from '@/lib/email'
+import { formatCOP } from '@/lib/utils'
 import {
   normalizarFormularioCotizacion,
   validarCotizacion,
@@ -64,8 +67,23 @@ function normalizarLineas(entrada: unknown): CartSnapshotItem[] | null {
   return lineas
 }
 
-export async function crearCotizacion(formulario: unknown, lineas: unknown): Promise<CrearCotizacionResult> {
+export async function crearCotizacion(
+  formulario: unknown,
+  lineas: unknown,
+  antispam: AntispamPayload
+): Promise<CrearCotizacionResult> {
   try {
+    const proteccion = await protegerFormulario('quote', antispam)
+
+    if (proteccion.accion === 'bloquear') {
+      return { ok: false, error: proteccion.error }
+    }
+
+    // Un bot recibe la misma respuesta de éxito que un envío real, pero no se guarda nada.
+    if (proteccion.accion === 'bot') {
+      return { ok: true }
+    }
+
     // 1. Validar los datos del formulario otra vez, ahora en el servidor
     const datos = normalizarFormularioCotizacion(formulario)
     const fieldErrors = validarCotizacion(datos)
@@ -102,6 +120,23 @@ export async function crearCotizacion(formulario: unknown, lineas: unknown): Pro
       console.error('[Supabase]', 'quote_requests.insert', error)
       return { ok: false, error: ERROR_GENERICO }
     }
+
+    await enviarNotificacion({
+      asunto: `Nueva cotización de ${datos.nombreContacto}`,
+      titulo: 'Solicitud de cotización empresarial',
+      lineas: [
+        { etiqueta: 'Contacto', valor: datos.nombreContacto },
+        { etiqueta: 'Empresa', valor: datos.empresa || '—' },
+        { etiqueta: 'Teléfono', valor: datos.telefono },
+        { etiqueta: 'Correo', valor: datos.email },
+        { etiqueta: 'Ciudad', valor: datos.ciudad ? `${datos.ciudad}, ${datos.departamento || ''}`.trim() : '—' },
+        { etiqueta: 'Total estimado', valor: formatCOP(estimatedTotal) },
+        {
+          etiqueta: 'Productos',
+          valor: cartSnapshot.map((linea) => `${linea.quantity}× ${linea.name}`).join('\n'),
+        },
+      ],
+    })
 
     return { ok: true }
   } catch (error) {

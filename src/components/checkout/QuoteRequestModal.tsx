@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
+import Link from 'next/link'
 import { CheckCircle, Loader2, Package, TriangleAlert, X } from 'lucide-react'
 import { useCartStore } from '@/lib/store'
 import { formatCOP } from '@/lib/utils'
 import { crearCotizacion } from '@/app/(storefront)/carrito/actions'
+import { useFormTimestamp } from '@/hooks/useFormTimestamp'
+import HoneypotField from '@/components/ui/HoneypotField'
 import {
   DEPARTAMENTOS,
   FORMULARIO_COTIZACION_VACIO,
@@ -79,6 +82,8 @@ function QuoteRequestDialog({ onClose }: { onClose: () => void }) {
 
   const dialogRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
+  const honeypotRef = useRef<HTMLInputElement>(null)
+  const marcaTiempo = useFormTimestamp()
 
   useEffect(() => {
     onCloseRef.current = onClose
@@ -186,7 +191,12 @@ function QuoteRequestDialog({ onClose }: { onClose: () => void }) {
           sku: item.sku,
           quantity: item.quantity,
           unitPrice: item.price,
-        }))
+        })),
+        {
+          honeypot: honeypotRef.current?.value ?? '',
+          timestamp: marcaTiempo?.timestamp,
+          firma: marcaTiempo?.firma,
+        }
       )
 
       if (!resultado.ok) {
@@ -291,6 +301,8 @@ function QuoteRequestDialog({ onClose }: { onClose: () => void }) {
               )}
 
               <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
+                <HoneypotField ref={honeypotRef} />
+
                 <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                   <Campo campo="nombreContacto" label="Nombre de contacto" error={errores.nombreContacto}>
                     <input {...propsCampo('nombreContacto')} type="text" autoComplete="name" placeholder="Ej: Laura Gómez" />
@@ -358,6 +370,14 @@ function QuoteRequestDialog({ onClose }: { onClose: () => void }) {
                   {enviando && <Loader2 size={20} className="animate-spin" />}
                   {enviando ? 'Enviando…' : 'Enviar solicitud'}
                 </button>
+
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Al enviar esta solicitud, tus datos se tratarán conforme a nuestra{' '}
+                  <Link href="/privacidad" className="font-medium text-slate-500 underline hover:text-taelco-azul">
+                    política de privacidad
+                  </Link>
+                  .
+                </p>
               </form>
             </>
           )}

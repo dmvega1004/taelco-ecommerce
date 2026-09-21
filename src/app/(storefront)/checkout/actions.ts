@@ -3,7 +3,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { firmarPedido } from '@/lib/order-token'
+import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
+import { enviarNotificacion } from '@/lib/email'
+import { formatCOP } from '@/lib/utils'
 import {
+  ERROR_ANTISPAM,
   normalizarFormulario,
   validarCheckout,
   type CartLineInput,
@@ -245,8 +249,22 @@ async function guardarCliente(admin: SupabaseClient, datos: CheckoutFormData): P
   return { ok: true, valor: nuevo.id }
 }
 
-export async function crearOrden(formulario: unknown, lineas: unknown): Promise<CrearOrdenResult> {
+export async function crearOrden(
+  formulario: unknown,
+  lineas: unknown,
+  antispam: AntispamPayload
+): Promise<CrearOrdenResult> {
   try {
+    const proteccion = await protegerFormulario('order', antispam)
+
+    if (proteccion.accion === 'bloquear') {
+      return { ok: false, error: proteccion.error }
+    }
+
+    if (proteccion.accion === 'bot') {
+      return { ok: false, error: ERROR_ANTISPAM }
+    }
+
     // 1. Validar los datos del formulario otra vez, ahora en el servidor
     const datos = normalizarFormulario(formulario)
     const fieldErrors = validarCheckout(datos)
@@ -322,6 +340,24 @@ export async function crearOrden(formulario: unknown, lineas: unknown): Promise<
 
       return { ok: false, error: ERROR_GENERICO }
     }
+
+    await enviarNotificacion({
+      asunto: `Nuevo pedido ${orden.order_number}`,
+      titulo: `Pedido ${orden.order_number}`,
+      lineas: [
+        { etiqueta: 'Cliente', valor: datos.nombre },
+        { etiqueta: 'Teléfono', valor: datos.telefono },
+        { etiqueta: 'Correo', valor: datos.email },
+        { etiqueta: 'Ciudad', valor: `${datos.ciudad}, ${datos.departamento}` },
+        { etiqueta: 'Total', valor: formatCOP(subtotal) },
+        {
+          etiqueta: 'Productos',
+          valor: items
+            .map((item) => `${item.quantity}× ${item.productName}${item.variantName ? ` (${item.variantName})` : ''}`)
+            .join('\n'),
+        },
+      ],
+    })
 
     // 8. Devolver el número de pedido y el id (más la firma que autoriza ver la confirmación)
     return {

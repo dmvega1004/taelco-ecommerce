@@ -10,6 +10,7 @@ const ENLACES_EMPRESA = [
   { label: "Contacto", href: "/contacto" },
   { label: "Garantías", href: "/garantias" },
   { label: "Envíos y Devoluciones", href: "/envios-devoluciones" },
+  { label: "Privacidad", href: "/privacidad" },
 ];
 
 const MARCAS = ["ZKTeco", "BFT", "LiftMaster", "Accessmatic"];

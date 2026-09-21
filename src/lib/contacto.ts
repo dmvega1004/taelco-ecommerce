@@ -4,8 +4,7 @@ export const CONTACTO = {
   whatsapp: 'https://wa.me/573132945368',
   facebook: 'https://www.facebook.com/portoneselectricostaelco/',
   instagram: 'https://www.instagram.com/portoneselectricostaelco',
-  // TODO: reemplazar por el correo corporativo definitivo de TAELCO
-  correo: 'taelcosystems.sas@gmail.com',
+  correo: process.env.NEXT_PUBLIC_CONTACT_EMAIL ?? 'taelcosystems.sas@gmail.com',
   ciudad: 'Bucaramanga, Santander',
   pais: 'Colombia',
 }
