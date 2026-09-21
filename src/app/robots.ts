@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: '*',
       allow: '/',
       // Rutas sin valor de indexación
-      disallow: ['/carrito', '/checkout', '/busqueda'],
+      disallow: ['/carrito', '/checkout', '/busqueda', '/admin', '/login', '/auth/callback'],
     },
     sitemap: `${SITE_URL}/sitemap.xml`,
   }
