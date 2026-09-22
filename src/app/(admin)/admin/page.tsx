@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Clock, FileText, Inbox, Package, Users } from 'lucide-react'
+import { Clock, FileText, FolderKanban, Inbox, Package, Users } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { formatCOP, formatFechaHora, inicioMesBogota } from '@/lib/utils'
 import { estadoInfo, ESTADOS_COTIZACION, ESTADOS_MENSAJE, ESTADOS_PEDIDO } from '@/lib/admin-contacto'
@@ -34,6 +34,7 @@ export default async function ResumenPage() {
     cotizacionesSinAtender,
     mensajesSinResponder,
     totalSuscriptores,
+    proyectosPublicados,
     ultimosPedidos,
     ultimasCotizaciones,
     ultimosMensajes,
@@ -43,6 +44,7 @@ export default async function ResumenPage() {
     admin.from('quote_requests').select('*', { count: 'exact', head: true }).eq('status', 'nueva'),
     admin.from('contact_messages').select('*', { count: 'exact', head: true }).eq('status', 'nuevo'),
     admin.from('subscribers').select('*', { count: 'exact', head: true }).eq('active', true),
+    admin.from('projects').select('*', { count: 'exact', head: true }).eq('active', true),
     admin
       .from('orders')
       .select('id, order_number, status, total_amount, created_at, customers(full_name)')
@@ -95,6 +97,13 @@ export default async function ResumenPage() {
       valor: totalSuscriptores.count ?? 0,
       icon: Users,
       color: 'text-green-600 bg-green-50',
+    },
+    {
+      href: '/admin/proyectos',
+      label: 'Proyectos publicados',
+      valor: proyectosPublicados.count ?? 0,
+      icon: FolderKanban,
+      color: 'text-taelco-cian-dark bg-taelco-cian/15',
     },
   ]
 
@@ -169,7 +178,7 @@ export default async function ResumenPage() {
         <p className="mt-1 text-sm text-slate-500">Actividad comercial de TAELCO</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
         {tarjetas.map((tarjeta) => (
           <Link
             key={tarjeta.label}

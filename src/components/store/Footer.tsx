@@ -7,6 +7,7 @@ import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
 const ENLACES_EMPRESA = [
   { label: "Nosotros", href: "/nosotros" },
+  { label: "Proyectos", href: "/proyectos" },
   { label: "Marcas", href: "/marcas" },
   { label: "Servicio Técnico", href: "/servicios" },
   { label: "Contacto", href: "/contacto" },

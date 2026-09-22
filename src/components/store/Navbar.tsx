@@ -8,6 +8,7 @@ import { useCartStore } from "@/lib/store"; // Importamos el cerebro
 import { CATEGORIAS, type CategoriaDef } from "@/lib/categorias";
 import { useHasMounted } from "@/hooks/useHasMounted";
 import SearchBar from "./SearchBar";
+import MobileMenu from "./MobileMenu";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 import { CONTACTO, whatsappUrl } from "@/lib/contacto";
 
@@ -117,6 +118,10 @@ export default function Navbar() {
               Nosotros
             </Link>
             <span className="text-slate-600">·</span>
+            <Link href="/proyectos" className="hover:text-white transition-colors">
+              Proyectos
+            </Link>
+            <span className="text-slate-600">·</span>
             <Link href="/marcas" className="hover:text-white transition-colors">
               Marcas
             </Link>
@@ -218,52 +223,8 @@ export default function Navbar() {
       {/* Panel de búsqueda */}
       <SearchBar isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
-      {/* Menú Desplegable para Celulares */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden bg-slate-50 border-t border-slate-200 px-4 py-2 flex flex-col text-slate-700 font-semibold text-sm">
-          {CATEGORIAS.map((categoria) => (
-            <div key={categoria.slug} className="py-2 border-b border-slate-200">
-              <Link
-                href={`/categoria/${categoria.slug}`}
-                className="block hover:text-blue-600 transition-colors"
-                onClick={() => setIsMobileMenuOpen(false)}
-              >
-                {categoria.nombre.toUpperCase()}
-              </Link>
-              {categoria.subcategorias.length > 0 && (
-                <ul className="mt-2 flex flex-col gap-2.5 pl-3 border-l-2 border-slate-200">
-                  {categoria.subcategorias.map((sub) => (
-                    <li key={sub.slug}>
-                      <Link
-                        href={`/categoria/${categoria.slug}/${sub.slug}`}
-                        className="block text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors"
-                        onClick={() => setIsMobileMenuOpen(false)}
-                      >
-                        {sub.nombre}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          ))}
-          <Link href="/tienda" className="py-3 border-b border-slate-200 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>TIENDA</Link>
-          <Link href="/servicios" className="py-3 border-b border-slate-200 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>SERVICIO TÉCNICO</Link>
-
-          {/* Institucional: en escritorio vive en la barra superior oscura */}
-          <div className="pt-3 flex flex-col gap-2.5">
-            <Link href="/nosotros" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
-              Nosotros
-            </Link>
-            <Link href="/marcas" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
-              Marcas
-            </Link>
-            <Link href="/contacto" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
-              Contacto
-            </Link>
-          </div>
-        </div>
-      )}
+      {/* Menú a pantalla completa para celulares */}
+      {isMobileMenuOpen && <MobileMenu onClose={() => setIsMobileMenuOpen(false)} />}
     </header>
   );
 }

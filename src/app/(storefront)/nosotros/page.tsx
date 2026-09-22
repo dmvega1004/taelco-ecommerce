@@ -10,6 +10,7 @@ import {
   MapPin,
   Lightbulb,
   MessageCircle,
+  ArrowRight,
 } from 'lucide-react'
 import { MARCAS } from '@/lib/marcas'
 import { whatsappUrl } from '@/lib/contacto'
@@ -210,6 +211,24 @@ export default function NosotrosPage() {
               </div>
             ))}
           </div>
+        </div>
+      </section>
+
+      {/* ========================================= */}
+      {/* 5.5 BANDA COMPACTA — VER PROYECTOS         */}
+      {/* ========================================= */}
+      <section className="bg-taelco-cian/10 px-4 py-10 md:px-8">
+        <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 sm:flex-row">
+          <p className="text-center text-lg font-bold text-taelco-carbon sm:text-left">
+            ¿Quieres ver cómo trabajamos en la práctica?
+          </p>
+          <Link
+            href="/proyectos"
+            className="inline-flex flex-shrink-0 items-center gap-2 rounded-lg bg-taelco-azul px-6 py-3 font-bold text-white transition-colors hover:bg-taelco-azul-hover"
+          >
+            Ver proyectos realizados
+            <ArrowRight size={18} />
+          </Link>
         </div>
       </section>
 

@@ -8,7 +8,15 @@ import { SITE_URL } from '@/lib/site'
 export const revalidate = 300
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios', '/contacto', '/nosotros', '/marcas'].map(
+  const rutasEstaticas: MetadataRoute.Sitemap = [
+    '/',
+    '/tienda',
+    '/servicios',
+    '/contacto',
+    '/nosotros',
+    '/marcas',
+    '/proyectos',
+  ].map(
     (ruta) => ({
       url: `${SITE_URL}${ruta === '/' ? '' : ruta}`,
       changeFrequency: 'weekly',
@@ -56,5 +64,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...rutasEstaticas, ...rutasMarca, ...rutasLegales, ...rutasCategoria, ...rutasProducto]
+  const { data: proyectos, error: errorProyectos } = await supabase
+    .from('projects')
+    .select('slug, updated_at')
+    .eq('active', true)
+    .returns<{ slug: string; updated_at: string }[]>()
+
+  if (errorProyectos) console.error('[Supabase]', 'sitemap projects.select', errorProyectos)
+
+  const rutasProyecto: MetadataRoute.Sitemap = (proyectos ?? []).map((proyecto) => ({
+    url: `${SITE_URL}/proyectos/${proyecto.slug}`,
+    lastModified: new Date(proyecto.updated_at),
+    changeFrequency: 'weekly',
+    priority: 0.6,
+  }))
+
+  return [...rutasEstaticas, ...rutasMarca, ...rutasLegales, ...rutasCategoria, ...rutasProducto, ...rutasProyecto]
 }

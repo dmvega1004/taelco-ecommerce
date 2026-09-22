@@ -5,6 +5,7 @@ import HeroCarousel from '@/components/ui/HeroCarousel'
 import HeroSearch from '@/components/ui/HeroSearch'
 import CategoryPortals from '@/components/ui/CategoryPortals'
 import LocalSupportSection from '@/components/ui/LocalSupportSection'
+import FeaturedProjects from '@/components/ui/FeaturedProjects'
 import ProductCard from '@/components/ui/ProductCard'
 import KitCardDark from '@/components/ui/KitCardDark'
 import TrustBar from '@/components/ui/TrustBar'
@@ -55,6 +56,8 @@ export default async function StorefrontPage() {
       <CategoryPortals />
 
       <LocalSupportSection />
+
+      <FeaturedProjects />
 
       {/* Banda CTA oscura */}
       <section className="w-full bg-taelco-carbon py-20 md:py-24 px-4 md:px-8">
