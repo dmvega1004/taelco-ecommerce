@@ -110,10 +110,25 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 w-full bg-white border-b border-slate-200 shadow-sm">
       {/* Top Bar Oscura - Estilo Industrial/Corporativo */}
-      <div className="bg-slate-900 text-slate-300 text-xs py-2 px-4 md:px-8 flex justify-between items-center">
-        <p className="hidden md:block font-medium tracking-wide">
-          Ingeniería Premium y Respaldo Local en Automatización
-        </p>
+      <div className="bg-slate-900 text-slate-300 text-xs py-2 px-4 md:px-8 flex justify-between items-center gap-4">
+        <div className="flex items-center gap-4">
+          <nav className="hidden md:flex items-center gap-3 font-semibold tracking-wide">
+            <Link href="/nosotros" className="hover:text-white transition-colors">
+              Nosotros
+            </Link>
+            <span className="text-slate-600">·</span>
+            <Link href="/marcas" className="hover:text-white transition-colors">
+              Marcas
+            </Link>
+            <span className="text-slate-600">·</span>
+            <Link href="/contacto" className="hover:text-white transition-colors">
+              Contacto
+            </Link>
+          </nav>
+          <p className="hidden lg:block font-medium tracking-wide text-slate-400">
+            Ingeniería Premium y Respaldo Local en Automatización
+          </p>
+        </div>
         <div className="flex items-center gap-4 w-full md:w-auto justify-between md:justify-end">
           <div className="flex items-center gap-3">
             <a
@@ -233,7 +248,20 @@ export default function Navbar() {
             </div>
           ))}
           <Link href="/tienda" className="py-3 border-b border-slate-200 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>TIENDA</Link>
-          <Link href="/servicios" className="py-3 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>SERVICIO TÉCNICO</Link>
+          <Link href="/servicios" className="py-3 border-b border-slate-200 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>SERVICIO TÉCNICO</Link>
+
+          {/* Institucional: en escritorio vive en la barra superior oscura */}
+          <div className="pt-3 flex flex-col gap-2.5">
+            <Link href="/nosotros" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+              Nosotros
+            </Link>
+            <Link href="/marcas" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+              Marcas
+            </Link>
+            <Link href="/contacto" className="text-xs font-medium text-slate-500 hover:text-blue-600 transition-colors" onClick={() => setIsMobileMenuOpen(false)}>
+              Contacto
+            </Link>
+          </div>
         </div>
       )}
     </header>

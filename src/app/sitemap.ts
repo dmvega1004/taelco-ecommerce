@@ -1,16 +1,25 @@
 import type { MetadataRoute } from 'next'
 import { supabase } from '@/lib/supabase'
 import { CATEGORIAS } from '@/lib/categorias'
+import { MARCAS } from '@/lib/marcas'
 import { SITE_URL } from '@/lib/site'
 
 // Sin esto el sitemap se congela en el build y los productos nuevos no aparecen
 export const revalidate = 300
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios', '/contacto'].map((ruta) => ({
-    url: `${SITE_URL}${ruta === '/' ? '' : ruta}`,
+  const rutasEstaticas: MetadataRoute.Sitemap = ['/', '/tienda', '/servicios', '/contacto', '/nosotros', '/marcas'].map(
+    (ruta) => ({
+      url: `${SITE_URL}${ruta === '/' ? '' : ruta}`,
+      changeFrequency: 'weekly',
+      priority: ruta === '/' ? 1 : 0.8,
+    })
+  )
+
+  const rutasMarca: MetadataRoute.Sitemap = MARCAS.map((marca) => ({
+    url: `${SITE_URL}/marcas/${marca.slug}`,
     changeFrequency: 'weekly',
-    priority: ruta === '/' ? 1 : 0.8,
+    priority: 0.6,
   }))
 
   const rutasLegales: MetadataRoute.Sitemap = ['/garantias', '/envios-devoluciones', '/privacidad'].map((ruta) => ({
@@ -47,5 +56,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.5,
   }))
 
-  return [...rutasEstaticas, ...rutasLegales, ...rutasCategoria, ...rutasProducto]
+  return [...rutasEstaticas, ...rutasMarca, ...rutasLegales, ...rutasCategoria, ...rutasProducto]
 }

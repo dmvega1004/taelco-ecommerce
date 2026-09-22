@@ -6,6 +6,8 @@ import { CONTACTO, whatsappUrl } from "@/lib/contacto";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
 const ENLACES_EMPRESA = [
+  { label: "Nosotros", href: "/nosotros" },
+  { label: "Marcas", href: "/marcas" },
   { label: "Servicio Técnico", href: "/servicios" },
   { label: "Contacto", href: "/contacto" },
   { label: "Garantías", href: "/garantias" },
