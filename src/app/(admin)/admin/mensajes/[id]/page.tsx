@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { ArrowLeft, Mail, MessageCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { formatFechaHora } from '@/lib/utils'
-import { ESTADOS_MENSAJE, mailtoLink, waLinkParaTelefono } from '@/lib/admin-contacto'
+import { ESTADOS_MENSAJE } from '@/lib/admin-contacto'
 import StatusSelect from '@/components/admin/StatusSelect'
 import NotesEditor from '@/components/admin/NotesEditor'
+import ContactActions from '@/components/admin/ContactActions'
 import { actualizarEstadoMensaje, actualizarNotasMensaje } from '../actions'
 import type { ContactMessage } from '@/types/admin'
 
@@ -36,10 +37,6 @@ export default async function MensajeDetallePage({ params }: Props) {
 
   if (!mensaje) notFound()
 
-  const asuntoCorreo = `Re: ${mensaje.subject ?? 'Tu mensaje a TAELCO'}`
-  const cuerpoCorreo = `Hola ${mensaje.name},\n\nGracias por escribirnos. `
-  const mensajeWhatsapp = `Hola ${mensaje.name}, te escribimos de TAELCO en respuesta a tu mensaje.`
-
   return (
     <div className="flex flex-col gap-6">
       <div>
@@ -53,26 +50,7 @@ export default async function MensajeDetallePage({ params }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <a
-          href={mailtoLink(mensaje.email, asuntoCorreo, cuerpoCorreo)}
-          className="inline-flex items-center gap-2 rounded-lg bg-taelco-azul px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-taelco-azul-hover"
-        >
-          <Mail size={16} />
-          Responder por correo
-        </a>
-        {mensaje.phone && (
-          <a
-            href={waLinkParaTelefono(mensaje.phone, mensajeWhatsapp)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1ebe5b]"
-          >
-            <MessageCircle size={16} />
-            Responder por WhatsApp
-          </a>
-        )}
-      </div>
+      <ContactActions nombre={mensaje.name} telefono={mensaje.phone} correo={mensaje.email} contexto="mensaje" />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -111,7 +89,7 @@ export default async function MensajeDetallePage({ params }: Props) {
               value={mensaje.status}
               options={OPCIONES_ESTADO}
               action={actualizarEstadoMensaje}
-              confirmMessage={(label) => `¿Cambiar el estado de este mensaje a "${label}"?`}
+              confirmTemplate='¿Cambiar el estado de este mensaje a "{label}"?'
             />
           </section>
         </div>

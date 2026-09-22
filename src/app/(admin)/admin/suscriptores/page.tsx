@@ -70,7 +70,8 @@ export default async function SuscriptoresPage({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold text-taelco-carbon">Suscriptores</h1>
-        <p className="mt-1 text-sm text-slate-500">{count ?? 0} suscriptores en total</p>
+        <p className="mt-1 text-sm text-slate-500">Personas registradas en el boletín desde la página de inicio.</p>
+        <p className="mt-0.5 text-sm text-slate-400">{count ?? 0} suscriptores en total</p>
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

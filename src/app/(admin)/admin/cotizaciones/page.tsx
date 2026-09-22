@@ -7,6 +7,7 @@ import { ESTADOS_COTIZACION, estadoInfo } from '@/lib/admin-contacto'
 import Badge from '@/components/admin/Badge'
 import EmptyState from '@/components/admin/EmptyState'
 import Pagination from '@/components/admin/Pagination'
+import AutoSubmitSelect from '@/components/admin/AutoSubmitSelect'
 import type { QuoteRequest } from '@/types/admin'
 
 export const dynamic = 'force-dynamic'
@@ -48,29 +49,42 @@ export default async function CotizacionesPage({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold text-taelco-carbon">Cotizaciones</h1>
-        <p className="mt-1 text-sm text-slate-500">{count ?? 0} solicitudes en total</p>
+        <p className="mt-1 text-sm text-slate-500">
+          Solicitudes de propuesta formal desde el carrito. No son compras: requieren que TAELCO envíe una cotización.
+        </p>
+        <p className="mt-0.5 text-sm text-slate-400">{count ?? 0} solicitudes en total</p>
       </div>
 
-      <form className="flex items-center gap-3" method="get">
-        <select
-          name="estado"
-          defaultValue={estado ?? ''}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
-        >
-          <option value="">Todos los estados</option>
-          {Object.entries(ESTADOS_COTIZACION).map(([valor, info]) => (
-            <option key={valor} value={valor}>
-              {info.label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
-        >
-          Filtrar
-        </button>
-      </form>
+      <div className="flex flex-wrap items-center gap-3">
+        <form className="flex items-center gap-3" method="get">
+          <AutoSubmitSelect
+            name="estado"
+            defaultValue={estado ?? ''}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
+          >
+            <option value="">Todos los estados</option>
+            {Object.entries(ESTADOS_COTIZACION).map(([valor, info]) => (
+              <option key={valor} value={valor}>
+                {info.label}
+              </option>
+            ))}
+          </AutoSubmitSelect>
+          <button
+            type="submit"
+            className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
+          >
+            Filtrar
+          </button>
+        </form>
+        {estado && (
+          <Link
+            href="/admin/cotizaciones"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-taelco-azul hover:text-taelco-azul-hover"
+          >
+            Filtrando por &quot;{estadoInfo(ESTADOS_COTIZACION, estado).label}&quot; · Quitar filtro ×
+          </Link>
+        )}
+      </div>
 
       {cotizaciones.length === 0 ? (
         <EmptyState icon={FileText} title="No hay cotizaciones que coincidan" description="Las solicitudes empresariales nuevas aparecerán aquí." />

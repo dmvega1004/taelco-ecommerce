@@ -1,12 +1,13 @@
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
-import { ArrowLeft, Mail, MessageCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { formatCOP, formatFechaHora } from '@/lib/utils'
-import { ESTADOS_COTIZACION, mailtoLink, waLinkParaTelefono } from '@/lib/admin-contacto'
+import { ESTADOS_COTIZACION } from '@/lib/admin-contacto'
 import StatusSelect from '@/components/admin/StatusSelect'
 import NotesEditor from '@/components/admin/NotesEditor'
+import ContactActions from '@/components/admin/ContactActions'
 import { actualizarEstadoCotizacion, actualizarNotasCotizacion } from '../actions'
 import type { QuoteRequest } from '@/types/admin'
 
@@ -37,9 +38,6 @@ export default async function CotizacionDetallePage({ params }: Props) {
   if (!cotizacion) notFound()
 
   const productos = cotizacion.cart_snapshot ?? []
-  const mensajeWhatsapp = `Hola ${cotizacion.contact_name}, te escribimos de TAELCO sobre tu solicitud de cotización${cotizacion.company_name ? ` para ${cotizacion.company_name}` : ''}.`
-  const asuntoCorreo = `TAELCO — Tu solicitud de cotización`
-  const cuerpoCorreo = `Hola ${cotizacion.contact_name},\n\nTe escribimos de TAELCO sobre tu solicitud de cotización${cotizacion.company_name ? ` para ${cotizacion.company_name}` : ''}.\n\n`
 
   return (
     <div className="flex flex-col gap-6">
@@ -54,24 +52,7 @@ export default async function CotizacionDetallePage({ params }: Props) {
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-3">
-        <a
-          href={waLinkParaTelefono(cotizacion.phone, mensajeWhatsapp)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-lg bg-[#25D366] px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-[#1ebe5b]"
-        >
-          <MessageCircle size={16} />
-          Escribir por WhatsApp
-        </a>
-        <a
-          href={mailtoLink(cotizacion.email, asuntoCorreo, cuerpoCorreo)}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition-colors hover:border-taelco-azul hover:text-taelco-azul"
-        >
-          <Mail size={16} />
-          Enviar correo
-        </a>
-      </div>
+      <ContactActions nombre={cotizacion.contact_name} telefono={cotizacion.phone} correo={cotizacion.email} contexto="cotizacion" />
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
@@ -163,7 +144,7 @@ export default async function CotizacionDetallePage({ params }: Props) {
               value={cotizacion.status}
               options={OPCIONES_ESTADO}
               action={actualizarEstadoCotizacion}
-              confirmMessage={(label) => `¿Cambiar el estado de esta cotización a "${label}"?`}
+              confirmTemplate='¿Cambiar el estado de esta cotización a "{label}"?'
             />
           </section>
         </div>

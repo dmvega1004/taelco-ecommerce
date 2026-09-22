@@ -12,13 +12,15 @@ type Props = {
   value: string
   options: EstadoOption[]
   action: (id: string, nuevoValor: string) => Promise<EstadoActionResult>
-  confirmMessage: (label: string) => string
+  // Plantilla con "{label}" como marcador de posición, no una función: las páginas de
+  // detalle son Server Components y no pueden pasar funciones a un Client Component.
+  confirmTemplate: string
 }
 
 // Select reutilizable para cambiar order.status, order.shipping_status,
 // quote_requests.status y contact_messages.status. Pide confirmación antes de aplicar
 // el cambio, como pide la Tarea 4 del panel.
-export default function StatusSelect({ id, value, options, action, confirmMessage }: Props) {
+export default function StatusSelect({ id, value, options, action, confirmTemplate }: Props) {
   const [actual, setActual] = useState(value)
   const [pending, startTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
@@ -28,7 +30,7 @@ export default function StatusSelect({ id, value, options, action, confirmMessag
     const opcion = options.find((o) => o.value === nuevoValor)
     if (!opcion || nuevoValor === actual) return
 
-    if (!window.confirm(confirmMessage(opcion.label))) {
+    if (!window.confirm(confirmTemplate.replace('{label}', opcion.label))) {
       evento.target.value = actual
       return
     }

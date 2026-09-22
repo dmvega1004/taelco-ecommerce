@@ -7,6 +7,7 @@ import { ESTADOS_MENSAJE, estadoInfo } from '@/lib/admin-contacto'
 import Badge from '@/components/admin/Badge'
 import EmptyState from '@/components/admin/EmptyState'
 import Pagination from '@/components/admin/Pagination'
+import AutoSubmitSelect from '@/components/admin/AutoSubmitSelect'
 import type { ContactMessage } from '@/types/admin'
 
 export const dynamic = 'force-dynamic'
@@ -46,29 +47,37 @@ export default async function MensajesPage({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold text-taelco-carbon">Mensajes</h1>
-        <p className="mt-1 text-sm text-slate-500">{count ?? 0} mensajes en total</p>
+        <p className="mt-1 text-sm text-slate-500">Consultas recibidas por el formulario de contacto.</p>
+        <p className="mt-0.5 text-sm text-slate-400">{count ?? 0} mensajes en total</p>
       </div>
 
-      <form className="flex items-center gap-3" method="get">
-        <select
-          name="estado"
-          defaultValue={estado ?? ''}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
-        >
-          <option value="">Todos los estados</option>
-          {Object.entries(ESTADOS_MENSAJE).map(([valor, info]) => (
-            <option key={valor} value={valor}>
-              {info.label}
-            </option>
-          ))}
-        </select>
-        <button
-          type="submit"
-          className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
-        >
-          Filtrar
-        </button>
-      </form>
+      <div className="flex flex-wrap items-center gap-3">
+        <form className="flex items-center gap-3" method="get">
+          <AutoSubmitSelect
+            name="estado"
+            defaultValue={estado ?? ''}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
+          >
+            <option value="">Todos los estados</option>
+            {Object.entries(ESTADOS_MENSAJE).map(([valor, info]) => (
+              <option key={valor} value={valor}>
+                {info.label}
+              </option>
+            ))}
+          </AutoSubmitSelect>
+          <button
+            type="submit"
+            className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
+          >
+            Filtrar
+          </button>
+        </form>
+        {estado && (
+          <Link href="/admin/mensajes" className="inline-flex items-center gap-1.5 text-sm font-semibold text-taelco-azul hover:text-taelco-azul-hover">
+            Filtrando por &quot;{estadoInfo(ESTADOS_MENSAJE, estado).label}&quot; · Quitar filtro ×
+          </Link>
+        )}
+      </div>
 
       {mensajes.length === 0 ? (
         <EmptyState icon={Inbox} title="No hay mensajes que coincidan" description="Los mensajes del formulario de contacto aparecerán aquí." />

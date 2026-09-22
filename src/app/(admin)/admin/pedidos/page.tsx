@@ -7,6 +7,7 @@ import { ESTADOS_ENVIO, ESTADOS_PEDIDO, estadoInfo } from '@/lib/admin-contacto'
 import Badge from '@/components/admin/Badge'
 import EmptyState from '@/components/admin/EmptyState'
 import Pagination from '@/components/admin/Pagination'
+import AutoSubmitSelect from '@/components/admin/AutoSubmitSelect'
 
 export const dynamic = 'force-dynamic'
 
@@ -64,41 +65,52 @@ export default async function PedidosPage({ searchParams }: Props) {
     <div className="flex flex-col gap-5">
       <div>
         <h1 className="text-2xl font-bold text-taelco-carbon">Pedidos</h1>
-        <p className="mt-1 text-sm text-slate-500">{count ?? 0} pedidos en total</p>
+        <p className="mt-1 text-sm text-slate-500">Clientes que completaron el proceso de compra en la tienda.</p>
+        <p className="mt-0.5 text-sm text-slate-400">{count ?? 0} pedidos en total</p>
       </div>
 
-      <form className="flex flex-col gap-3 sm:flex-row sm:items-center" method="get">
-        <div className="relative flex-1 sm:max-w-xs">
-          <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            name="buscar"
-            defaultValue={buscar}
-            placeholder="Buscar por número o cliente"
-            className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
-          />
-        </div>
-        <select
-          name="estado"
-          defaultValue={estado ?? ''}
-          className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
-        >
-          <option value="">Todos los estados</option>
-          {Object.entries(ESTADOS_PEDIDO)
-            .filter(([valor]) => valor !== 'pending')
-            .map(([valor, info]) => (
-              <option key={valor} value={valor}>
-                {info.label}
-              </option>
-            ))}
-        </select>
-        <button
-          type="submit"
-          className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
-        >
-          Filtrar
-        </button>
-      </form>
+      <div className="flex flex-wrap items-center gap-3">
+        <form className="flex flex-col gap-3 sm:flex-row sm:items-center" method="get">
+          <div className="relative flex-1 sm:max-w-xs">
+            <Search size={16} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              name="buscar"
+              defaultValue={buscar}
+              placeholder="Buscar por número o cliente"
+              className="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
+            />
+          </div>
+          <AutoSubmitSelect
+            name="estado"
+            defaultValue={estado ?? ''}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
+          >
+            <option value="">Todos los estados</option>
+            {Object.entries(ESTADOS_PEDIDO)
+              .filter(([valor]) => valor !== 'pending')
+              .map(([valor, info]) => (
+                <option key={valor} value={valor}>
+                  {info.label}
+                </option>
+              ))}
+          </AutoSubmitSelect>
+          <button
+            type="submit"
+            className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
+          >
+            Filtrar
+          </button>
+        </form>
+        {estado && (
+          <Link
+            href={buscar ? `/admin/pedidos?buscar=${encodeURIComponent(buscar)}` : '/admin/pedidos'}
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-taelco-azul hover:text-taelco-azul-hover"
+          >
+            Filtrando por &quot;{estadoInfo(ESTADOS_PEDIDO, estado).label}&quot; · Quitar filtro ×
+          </Link>
+        )}
+      </div>
 
       {pedidos.length === 0 ? (
         <EmptyState

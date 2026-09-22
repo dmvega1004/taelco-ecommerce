@@ -8,6 +8,7 @@ import { ESTADOS_ENVIO, ESTADOS_PEDIDO } from '@/lib/admin-contacto'
 import StatusSelect from '@/components/admin/StatusSelect'
 import NotesEditor from '@/components/admin/NotesEditor'
 import ShippingCostForm from '@/components/admin/ShippingCostForm'
+import ContactActions from '@/components/admin/ContactActions'
 import { actualizarCostoEnvio, actualizarEstadoEnvio, actualizarEstadoPedido, actualizarNotasPedido } from '../actions'
 import type { Customer, Order, OrderItem } from '@/types/order'
 
@@ -71,6 +72,14 @@ export default async function PedidoDetallePage({ params }: Props) {
           <p className="text-sm text-slate-500">{formatFechaHora(orden.created_at)}</p>
         </div>
       </div>
+
+      <ContactActions
+        nombre={cliente?.full_name ?? 'cliente'}
+        telefono={cliente?.phone}
+        correo={cliente?.email}
+        contexto="pedido"
+        numeroPedido={orden.order_number}
+      />
 
       {orden.is_local_delivery && (
         <div className="flex items-start gap-3 rounded-xl border border-taelco-cian bg-taelco-cian/15 p-4">
@@ -182,7 +191,7 @@ export default async function PedidoDetallePage({ params }: Props) {
                   value={orden.status ?? 'pendiente_pago'}
                   options={OPCIONES_ESTADO}
                   action={actualizarEstadoPedido}
-                  confirmMessage={(label) => `¿Cambiar el estado de pago a "${label}"?`}
+                  confirmTemplate='¿Cambiar el estado de pago a "{label}"?'
                 />
               </div>
               <div>
@@ -192,7 +201,7 @@ export default async function PedidoDetallePage({ params }: Props) {
                   value={orden.shipping_status}
                   options={OPCIONES_ENVIO}
                   action={actualizarEstadoEnvio}
-                  confirmMessage={(label) => `¿Cambiar el estado de envío a "${label}"?`}
+                  confirmTemplate='¿Cambiar el estado de envío a "{label}"?'
                 />
               </div>
             </div>
