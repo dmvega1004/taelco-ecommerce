@@ -18,7 +18,8 @@ export function localBusinessSchema(): JsonLdObject {
 
   return {
     '@context': 'https://schema.org',
-    '@type': 'ElectronicsStore',
+    // Negocio con zona de servicio: instala y mantiene en el sitio del cliente, sin local al público
+    '@type': 'HomeAndConstructionBusiness',
     '@id': NEGOCIO_ID,
     name: CONTACTO.nombre,
     alternateName: CONTACTO.nombreAlterno,

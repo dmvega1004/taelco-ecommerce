@@ -1,7 +1,9 @@
-import { cache } from 'react'
+import { cache, Fragment } from 'react'
 import { supabase } from '@/lib/supabase'
 import ProductDetail from '@/components/ui/ProductDetail'
 import { notFound } from 'next/navigation'
+import Link from 'next/link'
+import { ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { Product, ProductVariant } from '@/types/product'
 import JsonLd from '@/components/seo/JsonLd'
@@ -102,6 +104,22 @@ export default async function ProductDetailPage({ params }: Props) {
       <JsonLd data={productSchema(product, variants)} />
       <JsonLd data={breadcrumbSchema(migas)} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Breadcrumb: la misma ruta que el BreadcrumbList del JSON-LD */}
+        <nav className="flex items-center flex-wrap gap-1.5 text-sm text-slate-500 mb-6" aria-label="Breadcrumb">
+          {migas.map((miga, index) => (
+            <Fragment key={miga.ruta}>
+              {index > 0 && <ChevronRight size={14} className="text-slate-400" />}
+              {index < migas.length - 1 ? (
+                <Link href={miga.ruta} className="hover:text-taelco-azul transition-colors">
+                  {miga.nombre}
+                </Link>
+              ) : (
+                <span className="text-slate-700 font-medium">{miga.nombre}</span>
+              )}
+            </Fragment>
+          ))}
+        </nav>
+
         <ProductDetail product={product} variants={variants} />
       </div>
     </main>

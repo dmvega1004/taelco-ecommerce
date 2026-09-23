@@ -2,7 +2,7 @@ import { supabase } from '@/lib/supabase'
 import { CATEGORIAS, getCategoriaBySlug } from '@/lib/categorias'
 import ProductCard from '@/components/ui/ProductCard'
 import { notFound } from 'next/navigation'
-import { PackageSearch, ArrowRight } from 'lucide-react'
+import { PackageSearch, ArrowRight, ChevronRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { Product } from '@/types/product'
 import Link from 'next/link'
@@ -61,6 +61,15 @@ export default async function CategoriaPage({ params }: Props) {
         ])}
       />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+        {/* Breadcrumb */}
+        <nav className="flex items-center flex-wrap gap-1.5 text-sm text-slate-500 mb-6" aria-label="Breadcrumb">
+          <Link href="/" className="hover:text-taelco-azul transition-colors">
+            Inicio
+          </Link>
+          <ChevronRight size={14} className="text-slate-400" />
+          <span className="text-slate-700 font-medium">{categoria.nombre}</span>
+        </nav>
 
         {/* Encabezado de sección */}
         <div className="max-w-3xl mb-12">
