@@ -12,6 +12,8 @@ import TrustBar from '@/components/ui/TrustBar'
 import NewsletterSection from '@/components/ui/NewsletterSection'
 import TechnologiesSection from '@/components/ui/TechnologiesSection'
 import { whatsappUrl } from '@/lib/contacto'
+import { websiteSchema } from '@/lib/schema'
+import JsonLd from '@/components/seo/JsonLd'
 import type { Product } from '@/types/product'
 
 export const metadata: Metadata = {
@@ -50,6 +52,7 @@ export default async function StorefrontPage() {
 
   return (
     <main className="min-h-screen bg-slate-50">
+      <JsonLd data={websiteSchema()} />
       <HeroCarousel />
       <HeroSearch />
 

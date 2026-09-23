@@ -4,6 +4,9 @@ import ProductDetail from '@/components/ui/ProductDetail'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import type { Product, ProductVariant } from '@/types/product'
+import JsonLd from '@/components/seo/JsonLd'
+import { breadcrumbSchema, productSchema, type MigaDePan } from '@/lib/schema'
+import { getUbicacionProducto } from '@/lib/categorias'
 
 // La ficha es donde más importa que precio y stock estén frescos
 export const revalidate = 60
@@ -84,8 +87,20 @@ export default async function ProductDetailPage({ params }: Props) {
     variants = variantsData ?? []
   }
 
+  const ubicacion = getUbicacionProducto(product)
+  const migas: MigaDePan[] = [
+    { nombre: 'Inicio', ruta: '/' },
+    ...(ubicacion ? [{ nombre: ubicacion.categoria.nombre, ruta: `/categoria/${ubicacion.categoria.slug}` }] : []),
+    ...(ubicacion?.subcategoria
+      ? [{ nombre: ubicacion.subcategoria.nombre, ruta: `/categoria/${ubicacion.categoria.slug}/${ubicacion.subcategoria.slug}` }]
+      : []),
+    { nombre: product.name, ruta: `/productos/${product.id}` },
+  ]
+
   return (
     <main className="min-h-screen bg-slate-50 py-12">
+      <JsonLd data={productSchema(product, variants)} />
+      <JsonLd data={breadcrumbSchema(migas)} />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <ProductDetail product={product} variants={variants} />
       </div>

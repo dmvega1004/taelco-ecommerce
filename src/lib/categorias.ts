@@ -116,3 +116,24 @@ export function getSubcategoria(
   const categoria = getCategoriaBySlug(categoriaSlug);
   return categoria?.subcategorias.find((sub) => sub.slug === subSlug);
 }
+
+// Ubica un producto en el árbol de categorías: primero por subcategoría (más
+// específica), luego por categoría de base de datos y, si es kit, en Kits.
+export function getUbicacionProducto(product: {
+  category: string;
+  subcategory?: string;
+  is_kit: boolean;
+}): { categoria: CategoriaDef; subcategoria?: SubcategoriaDef } | undefined {
+  if (product.subcategory) {
+    for (const categoria of CATEGORIAS) {
+      const subcategoria = categoria.subcategorias.find((sub) => sub.dbValue === product.subcategory);
+      if (subcategoria) return { categoria, subcategoria };
+    }
+  }
+
+  const categoria =
+    CATEGORIAS.find((cat) => cat.dbCategories.includes(product.category)) ??
+    (product.is_kit ? CATEGORIAS.find((cat) => cat.filtroKit) : undefined);
+
+  return categoria ? { categoria } : undefined;
+}

@@ -6,6 +6,8 @@ import { PackageSearch, ArrowRight } from 'lucide-react'
 import type { Metadata } from 'next'
 import type { Product } from '@/types/product'
 import Link from 'next/link'
+import JsonLd from '@/components/seo/JsonLd'
+import { breadcrumbSchema } from '@/lib/schema'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -52,6 +54,12 @@ export default async function CategoriaPage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-slate-50 py-12">
+      <JsonLd
+        data={breadcrumbSchema([
+          { nombre: 'Inicio', ruta: '/' },
+          { nombre: categoria.nombre, ruta: `/categoria/${categoria.slug}` },
+        ])}
+      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
         {/* Encabezado de sección */}

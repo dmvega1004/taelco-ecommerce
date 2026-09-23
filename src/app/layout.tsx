@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
+import { localBusinessSchema } from "@/lib/schema";
+import JsonLd from "@/components/seo/JsonLd";
 import "./globals.css";
 
 // 1. Inicializamos la fuente tipográfica limpia
@@ -23,6 +25,7 @@ export default function RootLayout({
     // 3. Tu solución contra las extensiones del navegador
     <html lang="es" suppressHydrationWarning> 
       <body className={`${inter.variable} font-sans`}>
+        <JsonLd data={localBusinessSchema()} />
         {children}
       </body>
     </html>

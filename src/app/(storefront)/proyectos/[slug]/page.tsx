@@ -9,6 +9,8 @@ import { nombreCliente, SECTORES, TIPOS_TRABAJO, type Project } from '@/lib/proy
 import { getMarcaBySlug } from '@/lib/marcas'
 import { whatsappUrl } from '@/lib/contacto'
 import ProjectGallery from '@/components/ui/ProjectGallery'
+import JsonLd from '@/components/seo/JsonLd'
+import { breadcrumbSchema } from '@/lib/schema'
 
 type Props = {
   params: Promise<{ slug: string }>
@@ -71,6 +73,13 @@ export default async function ProyectoDetallePage({ params }: Props) {
 
   return (
     <main className="min-h-screen bg-white">
+      <JsonLd
+        data={breadcrumbSchema([
+          { nombre: 'Inicio', ruta: '/' },
+          { nombre: 'Proyectos', ruta: '/proyectos' },
+          { nombre: proyecto.title, ruta: `/proyectos/${proyecto.slug}` },
+        ])}
+      />
       <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 lg:px-8">
         {/* Breadcrumb */}
         <nav className="mb-8 flex flex-wrap items-center gap-1.5 text-sm text-slate-500" aria-label="Breadcrumb">
