@@ -2,7 +2,7 @@
 
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
-import { enviarNotificacion } from '@/lib/email'
+import { correoAcuseContacto, enviarConfirmacionCliente, enviarNotificacion } from '@/lib/email'
 import {
   normalizarFormularioContacto,
   validarContacto,
@@ -52,17 +52,20 @@ export async function crearMensajeContacto(formulario: unknown, antispam: Antisp
       return { ok: false, error: ERROR_GENERICO }
     }
 
-    await enviarNotificacion({
-      asunto: `Nuevo mensaje de contacto: ${datos.asunto || 'sin asunto'}`,
-      titulo: 'Nuevo mensaje de contacto',
-      lineas: [
-        { etiqueta: 'Nombre', valor: datos.nombre },
-        { etiqueta: 'Correo', valor: datos.email },
-        { etiqueta: 'Teléfono', valor: datos.telefono || '—' },
-        { etiqueta: 'Asunto', valor: datos.asunto || '—' },
-        { etiqueta: 'Mensaje', valor: datos.mensaje },
-      ],
-    })
+    await Promise.all([
+      enviarNotificacion({
+        asunto: `Nuevo mensaje de contacto: ${datos.asunto || 'sin asunto'}`,
+        titulo: 'Nuevo mensaje de contacto',
+        lineas: [
+          { etiqueta: 'Nombre', valor: datos.nombre },
+          { etiqueta: 'Correo', valor: datos.email },
+          { etiqueta: 'Teléfono', valor: datos.telefono || '—' },
+          { etiqueta: 'Asunto', valor: datos.asunto || '—' },
+          { etiqueta: 'Mensaje', valor: datos.mensaje },
+        ],
+      }),
+      enviarConfirmacionCliente(datos.email, () => correoAcuseContacto({ nombre: datos.nombre, asunto: datos.asunto })),
+    ])
 
     return { ok: true }
   } catch (error) {

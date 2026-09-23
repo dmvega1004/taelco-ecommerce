@@ -4,7 +4,7 @@ import type { SupabaseClient } from '@supabase/supabase-js'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { firmarPedido } from '@/lib/order-token'
 import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
-import { enviarNotificacion } from '@/lib/email'
+import { correoConfirmacionPedido, enviarConfirmacionCliente, enviarNotificacion } from '@/lib/email'
 import { formatCOP } from '@/lib/utils'
 import {
   ERROR_ANTISPAM,
@@ -341,30 +341,50 @@ export async function crearOrden(
       return { ok: false, error: ERROR_GENERICO }
     }
 
-    await enviarNotificacion({
-      asunto: `Nuevo pedido ${orden.order_number}`,
-      titulo: `Pedido ${orden.order_number}`,
-      lineas: [
-        { etiqueta: 'Cliente', valor: datos.nombre },
-        { etiqueta: 'Teléfono', valor: datos.telefono },
-        { etiqueta: 'Correo', valor: datos.email },
-        { etiqueta: 'Ciudad', valor: `${datos.ciudad}, ${datos.departamento}` },
-        { etiqueta: 'Total', valor: formatCOP(subtotal) },
-        {
-          etiqueta: 'Productos',
-          valor: items
-            .map((item) => `${item.quantity}× ${item.productName}${item.variantName ? ` (${item.variantName})` : ''}`)
-            .join('\n'),
-        },
-      ],
-    })
+    const token = firmarPedido(orden.order_number)
+
+    // 7. Avisar al equipo y confirmar al cliente. Ninguno de los dos envíos lanza errores.
+    await Promise.all([
+      enviarNotificacion({
+        asunto: `Nuevo pedido ${orden.order_number}`,
+        titulo: `Pedido ${orden.order_number}`,
+        lineas: [
+          { etiqueta: 'Cliente', valor: datos.nombre },
+          { etiqueta: 'Teléfono', valor: datos.telefono },
+          { etiqueta: 'Correo', valor: datos.email },
+          { etiqueta: 'Ciudad', valor: `${datos.ciudad}, ${datos.departamento}` },
+          { etiqueta: 'Total', valor: formatCOP(subtotal) },
+          {
+            etiqueta: 'Productos',
+            valor: items
+              .map((item) => `${item.quantity}× ${item.productName}${item.variantName ? ` (${item.variantName})` : ''}`)
+              .join('\n'),
+          },
+        ],
+      }),
+      enviarConfirmacionCliente(
+        datos.email,
+        () => correoConfirmacionPedido({
+          nombreCliente: datos.nombre,
+          numeroPedido: orden.order_number,
+          token,
+          lineas: items.map((item) => ({
+            nombre: item.productName,
+            modelo: item.variantName,
+            cantidad: item.quantity,
+            precioUnitario: item.unitPrice,
+          })),
+          subtotal,
+        })
+      ),
+    ])
 
     // 8. Devolver el número de pedido y el id (más la firma que autoriza ver la confirmación)
     return {
       ok: true,
       orderNumber: orden.order_number,
       orderId: orden.id,
-      token: firmarPedido(orden.order_number),
+      token,
     }
   } catch (error) {
     console.error('[Checkout]', 'crearOrden', error)

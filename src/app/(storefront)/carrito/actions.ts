@@ -2,7 +2,7 @@
 
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { protegerFormulario, type AntispamPayload } from '@/lib/antispam'
-import { enviarNotificacion } from '@/lib/email'
+import { correoAcuseCotizacion, enviarConfirmacionCliente, enviarNotificacion } from '@/lib/email'
 import { formatCOP } from '@/lib/utils'
 import {
   normalizarFormularioCotizacion,
@@ -121,22 +121,31 @@ export async function crearCotizacion(
       return { ok: false, error: ERROR_GENERICO }
     }
 
-    await enviarNotificacion({
-      asunto: `Nueva cotización de ${datos.nombreContacto}`,
-      titulo: 'Solicitud de cotización empresarial',
-      lineas: [
-        { etiqueta: 'Contacto', valor: datos.nombreContacto },
-        { etiqueta: 'Empresa', valor: datos.empresa || '—' },
-        { etiqueta: 'Teléfono', valor: datos.telefono },
-        { etiqueta: 'Correo', valor: datos.email },
-        { etiqueta: 'Ciudad', valor: datos.ciudad ? `${datos.ciudad}, ${datos.departamento || ''}`.trim() : '—' },
-        { etiqueta: 'Total estimado', valor: formatCOP(estimatedTotal) },
-        {
-          etiqueta: 'Productos',
-          valor: cartSnapshot.map((linea) => `${linea.quantity}× ${linea.name}`).join('\n'),
-        },
-      ],
-    })
+    await Promise.all([
+      enviarNotificacion({
+        asunto: `Nueva cotización de ${datos.nombreContacto}`,
+        titulo: 'Solicitud de cotización empresarial',
+        lineas: [
+          { etiqueta: 'Contacto', valor: datos.nombreContacto },
+          { etiqueta: 'Empresa', valor: datos.empresa || '—' },
+          { etiqueta: 'Teléfono', valor: datos.telefono },
+          { etiqueta: 'Correo', valor: datos.email },
+          { etiqueta: 'Ciudad', valor: datos.ciudad ? `${datos.ciudad}, ${datos.departamento || ''}`.trim() : '—' },
+          { etiqueta: 'Total estimado', valor: formatCOP(estimatedTotal) },
+          {
+            etiqueta: 'Productos',
+            valor: cartSnapshot.map((linea) => `${linea.quantity}× ${linea.name}`).join('\n'),
+          },
+        ],
+      }),
+      enviarConfirmacionCliente(
+        datos.email,
+        () => correoAcuseCotizacion({
+          nombreContacto: datos.nombreContacto,
+          lineas: cartSnapshot.map((linea) => ({ nombre: linea.name, cantidad: linea.quantity })),
+        })
+      ),
+    ])
 
     return { ok: true }
   } catch (error) {
