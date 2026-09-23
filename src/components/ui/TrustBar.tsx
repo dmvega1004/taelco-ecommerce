@@ -1,4 +1,5 @@
 import { ShieldCheck, Truck, Wrench, MessageCircle } from 'lucide-react'
+import { MARCAS } from '@/lib/marcas'
 
 const ELEMENTOS = [
   { Icon: ShieldCheck, texto: 'Garantía directa de fábrica' },
@@ -6,8 +7,6 @@ const ELEMENTOS = [
   { Icon: Wrench, texto: 'Instalación experta en el área metropolitana' },
   { Icon: MessageCircle, texto: 'Asesoría técnica real antes de comprar' },
 ]
-
-const MARCAS = ['ZKTeco', 'BFT', 'LiftMaster', 'ACCESSMATIC', 'PPA']
 
 export default function TrustBar() {
   return (
@@ -25,10 +24,10 @@ export default function TrustBar() {
         <div className="mt-12 pt-8 border-t border-slate-100 flex flex-wrap items-center justify-center gap-x-10 gap-y-3">
           {MARCAS.map((marca) => (
             <span
-              key={marca}
+              key={marca.slug}
               className="text-xs font-semibold uppercase tracking-wider text-slate-400"
             >
-              {marca}
+              {marca.nombre}
             </span>
           ))}
         </div>

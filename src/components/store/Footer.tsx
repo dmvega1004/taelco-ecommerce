@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Phone, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
 import { CATEGORIAS } from "@/lib/categorias";
+import { MARCAS } from "@/lib/marcas";
 import { CONTACTO, whatsappUrl } from "@/lib/contacto";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 
@@ -15,8 +16,6 @@ const ENLACES_EMPRESA = [
   { label: "Envíos y Devoluciones", href: "/envios-devoluciones" },
   { label: "Privacidad", href: "/privacidad" },
 ];
-
-const MARCAS = ["ZKTeco", "BFT", "LiftMaster", "Accessmatic"];
 
 export default function Footer() {
   return (
@@ -179,7 +178,7 @@ export default function Footer() {
       <div className="border-t border-slate-700">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
           <p>© 2026 TAELCO. Todos los derechos reservados.</p>
-          <p>{MARCAS.join(" · ")}</p>
+          <p>{MARCAS.map((marca) => marca.nombre).join(" · ")}</p>
           <div className="flex items-center gap-4">
             <a
               href={CONTACTO.facebook}

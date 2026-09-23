@@ -3,7 +3,7 @@ import Image from 'next/image'
 import type { Metadata } from 'next'
 import { FolderKanban, Pencil, Plus } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
-import { formatFecha } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 import { TIPOS_TRABAJO, type Project, type WorkType } from '@/lib/proyectos'
 import Badge from '@/components/admin/Badge'
 import EmptyState from '@/components/admin/EmptyState'
@@ -145,7 +145,7 @@ export default async function ProyectosPage({ searchParams }: Props) {
                     </td>
                     <td className="px-4 py-3 text-slate-600">{TIPOS_TRABAJO[proyecto.work_type as WorkType]?.label ?? proyecto.work_type}</td>
                     <td className="px-4 py-3 text-slate-600">{proyecto.city ?? '—'}</td>
-                    <td className="px-4 py-3 text-slate-600">{proyecto.completed_at ? formatFecha(proyecto.completed_at) : '—'}</td>
+                    <td className="px-4 py-3 text-slate-600">{proyecto.completed_at ? formatDateOnly(proyecto.completed_at) : '—'}</td>
                     <td className="px-4 py-3">
                       <Badge color={proyecto.active ? 'green' : 'slate'}>{proyecto.active ? 'Activo' : 'Inactivo'}</Badge>
                       {proyecto.featured && (

@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { ChevronRight, MessageCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
-import { formatFecha } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 import { nombreCliente, SECTORES, TIPOS_TRABAJO, type Project } from '@/lib/proyectos'
 import { getMarcaBySlug } from '@/lib/marcas'
 import { whatsappUrl } from '@/lib/contacto'
@@ -64,7 +64,7 @@ export default async function ProyectoDetallePage({ params }: Props) {
   const metaPartes = [
     proyecto.sector ? SECTORES[proyecto.sector] : null,
     proyecto.city,
-    proyecto.completed_at ? formatFecha(proyecto.completed_at) : null,
+    proyecto.completed_at ? formatDateOnly(proyecto.completed_at) : null,
   ].filter(Boolean)
 
   const marcasProyecto = proyecto.brands.map((slugMarca) => getMarcaBySlug(slugMarca)).filter((marca) => marca !== undefined)
@@ -162,7 +162,7 @@ export default async function ProyectoDetallePage({ params }: Props) {
                 {proyecto.completed_at && (
                   <div>
                     <dt className="font-semibold text-slate-500">Fecha</dt>
-                    <dd className="mt-0.5 text-slate-800">{formatFecha(proyecto.completed_at)}</dd>
+                    <dd className="mt-0.5 text-slate-800">{formatDateOnly(proyecto.completed_at)}</dd>
                   </div>
                 )}
                 {proyecto.equipment && (

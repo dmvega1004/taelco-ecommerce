@@ -18,6 +18,19 @@ export function formatFecha(value: string | Date): string {
   }).format(fecha);
 }
 
+// Fechas sin hora (columnas DATE, como projects.completed_at): "2025-12-30" se
+// interpretaría como medianoche UTC y en Colombia (UTC-5) quedaría en el día 29.
+// Se formatea en UTC para mostrar exactamente el día guardado: "30 de dic de 2025".
+export function formatDateOnly(fecha: string): string {
+  const [anio, mes, dia] = fecha.slice(0, 10).split("-").map(Number);
+  return new Intl.DateTimeFormat("es-CO", {
+    timeZone: "UTC",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(new Date(Date.UTC(anio, mes - 1, dia)));
+}
+
 // Primer día del mes actual en Colombia (UTC-5 todo el año, sin horario de verano),
 // como ISO string listo para comparar contra created_at en una consulta.
 export function inicioMesBogota(): string {

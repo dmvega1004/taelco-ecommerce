@@ -1,7 +1,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { FolderKanban } from 'lucide-react'
-import { formatFecha } from '@/lib/utils'
+import { formatDateOnly } from '@/lib/utils'
 import { TIPOS_TRABAJO, type Project } from '@/lib/proyectos'
 import { getMarcaBySlug } from '@/lib/marcas'
 
@@ -18,7 +18,7 @@ const COLOR_TIPO: Record<Project['work_type'], string> = {
 }
 
 export default function ProjectCard({ project }: { project: ProjectCardData }) {
-  const metaPartes = [project.city, project.completed_at ? formatFecha(project.completed_at) : null].filter(Boolean)
+  const metaPartes = [project.city, project.completed_at ? formatDateOnly(project.completed_at) : null].filter(Boolean)
 
   return (
     <Link
