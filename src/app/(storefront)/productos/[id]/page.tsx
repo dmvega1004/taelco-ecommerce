@@ -23,12 +23,14 @@ export async function generateStaticParams() {
   return []
 }
 
-// cache() evita consultar dos veces el mismo producto (generateMetadata + página)
+// cache() evita consultar dos veces el mismo producto (generateMetadata + página).
+// Solo activos: un producto oculto desde el panel da 404 aunque se tenga el enlace.
 const getProduct = cache(async (id: string): Promise<Product | null> => {
   const { data, error } = await supabase
     .from('products')
     .select('*')
     .eq('id', id)
+    .eq('active', true)
     .maybeSingle<Product>()
 
   if (error) console.error('[Supabase]', `products.select id=${id}`, error)

@@ -88,6 +88,8 @@ export default function ImageUploader(props: Props) {
     props.onChange(copia)
   }
 
+  // Las fotos de producto suelen venir sobre fondo blanco: se muestran completas, sin recortar
+  const ajuste = bucket === 'productos' ? 'bg-white object-contain' : 'object-cover'
   const imagenes = props.multiple ? props.value : props.value ? [props.value] : []
   const mensajeError = error ?? errorExterno
 
@@ -102,7 +104,7 @@ export default function ImageUploader(props: Props) {
       <div className="flex flex-wrap gap-3">
         {imagenes.map((url, indice) => (
           <div key={url} className="relative h-28 w-40 overflow-hidden rounded-lg border border-slate-200">
-            <Image src={url} alt="" fill sizes="160px" className="object-cover" />
+            <Image src={url} alt="" fill sizes="160px" className={ajuste} />
             <button
               type="button"
               onClick={() => quitarImagen(url)}

@@ -51,15 +51,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const { data: productos, error } = await supabase
     .from('products')
-    .select('id, created_at')
+    .select('id, updated_at')
     .eq('active', true)
-    .returns<{ id: string; created_at: string }[]>()
+    .returns<{ id: string; updated_at: string }[]>()
 
   if (error) console.error('[Supabase]', 'sitemap products.select', error)
 
   const rutasProducto: MetadataRoute.Sitemap = (productos ?? []).map((producto) => ({
     url: `${SITE_URL}/productos/${producto.id}`,
-    lastModified: new Date(producto.created_at),
+    lastModified: new Date(producto.updated_at),
     changeFrequency: 'weekly',
     priority: 0.5,
   }))
