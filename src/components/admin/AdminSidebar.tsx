@@ -5,6 +5,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname } from 'next/navigation'
 import {
+  Boxes,
   FileText,
   FolderKanban,
   Inbox,
@@ -23,6 +24,7 @@ const NAV = [
   { href: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText, exact: false },
   { href: '/admin/mensajes', label: 'Mensajes', icon: Inbox, exact: false },
   { href: '/admin/proyectos', label: 'Proyectos', icon: FolderKanban, exact: false },
+  { href: '/admin/productos', label: 'Productos', icon: Boxes, exact: false },
   { href: '/admin/suscriptores', label: 'Suscriptores', icon: Users, exact: false },
 ]
 

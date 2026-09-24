@@ -1,7 +1,8 @@
 import Link from 'next/link'
 import type { Metadata } from 'next'
-import { Clock, FileText, FolderKanban, Inbox, Package, Users } from 'lucide-react'
+import { Boxes, Clock, FileText, FolderKanban, Inbox, Package, Users } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
+import { STOCK_BAJO } from '@/lib/inventario'
 import { formatCOP, formatFechaHora, inicioMesBogota } from '@/lib/utils'
 import { estadoInfo, ESTADOS_COTIZACION, ESTADOS_MENSAJE, ESTADOS_PEDIDO } from '@/lib/admin-contacto'
 import Badge from '@/components/admin/Badge'
@@ -35,6 +36,7 @@ export default async function ResumenPage() {
     mensajesSinResponder,
     totalSuscriptores,
     proyectosPublicados,
+    productosStockBajo,
     ultimosPedidos,
     ultimasCotizaciones,
     ultimosMensajes,
@@ -45,6 +47,13 @@ export default async function ResumenPage() {
     admin.from('contact_messages').select('*', { count: 'exact', head: true }).eq('status', 'nuevo'),
     admin.from('subscribers').select('*', { count: 'exact', head: true }).eq('active', true),
     admin.from('projects').select('*', { count: 'exact', head: true }).eq('active', true),
+    // Solo productos a la venta: los ocultos y los de cotización no generan alerta
+    admin
+      .from('products')
+      .select('*', { count: 'exact', head: true })
+      .eq('active', true)
+      .eq('quote_only', false)
+      .lte('stock', STOCK_BAJO),
     admin
       .from('orders')
       .select('id, order_number, status, total_amount, created_at, customers(full_name)')
@@ -104,6 +113,13 @@ export default async function ResumenPage() {
       valor: proyectosPublicados.count ?? 0,
       icon: FolderKanban,
       color: 'text-taelco-cian-dark bg-taelco-cian/15',
+    },
+    {
+      href: '/admin/productos?stock=bajo&estado=activo',
+      label: 'Stock bajo',
+      valor: productosStockBajo.count ?? 0,
+      icon: Boxes,
+      color: 'text-red-600 bg-red-50',
     },
   ]
 
@@ -178,7 +194,7 @@ export default async function ResumenPage() {
         <p className="mt-1 text-sm text-slate-500">Actividad comercial de TAELCO</p>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {tarjetas.map((tarjeta) => (
           <Link
             key={tarjeta.label}
