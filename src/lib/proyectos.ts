@@ -45,22 +45,6 @@ export const SECTORES: Record<Sector, string> = {
   institucion: 'Institución',
 }
 
-const MAPA_TILDES: Record<string, string> = {
-  á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u', ñ: 'n',
-}
-
-// "Automatización de acceso — Conjunto Floridablanca" → "automatizacion-de-acceso-conjunto-floridablanca"
-export function generarSlug(titulo: string): string {
-  return titulo
-    .trim()
-    .toLowerCase()
-    .replace(/[áéíóúüñ]/g, (letra) => MAPA_TILDES[letra] ?? letra)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-}
-
 // El cliente solo se nombra si autorizó publicarlo. Si no, se describe el trabajo
 // por su sector y municipio: "Conjunto residencial en Floridablanca".
 export function nombreCliente(project: Pick<Project, 'client_name' | 'show_client_name' | 'sector' | 'city'>): string {

@@ -51,3 +51,19 @@ export function formatFechaHora(value: string | Date): string {
     minute: "2-digit",
   }).format(fecha);
 }
+
+const MAPA_TILDES: Record<string, string> = {
+  á: 'a', é: 'e', í: 'i', ó: 'o', ú: 'u', ü: 'u', ñ: 'n',
+}
+
+// "Automatización de acceso — Conjunto Floridablanca" → "automatizacion-de-acceso-conjunto-floridablanca"
+export function generarSlug(titulo: string): string {
+  return titulo
+    .trim()
+    .toLowerCase()
+    .replace(/[áéíóúüñ]/g, (letra) => MAPA_TILDES[letra] ?? letra)
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+}

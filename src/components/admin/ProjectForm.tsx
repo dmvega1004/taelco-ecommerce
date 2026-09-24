@@ -4,10 +4,12 @@ import { useState, useTransition } from 'react'
 import type { FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
 import { Loader2, Save, Trash2, TriangleAlert } from 'lucide-react'
-import { generarSlug, SECTORES, TIPOS_TRABAJO, type Project, type Sector, type WorkType } from '@/lib/proyectos'
+import { SECTORES, TIPOS_TRABAJO, type Project, type Sector, type WorkType } from '@/lib/proyectos'
+import { generarSlug } from '@/lib/utils'
 import { MARCAS } from '@/lib/marcas'
 import { actualizarProyecto, crearProyecto, eliminarProyecto, type ProyectoInput } from '@/app/(admin)/admin/proyectos/actions'
 import ImageUploader from '@/components/admin/ImageUploader'
+import { eliminarImagenProyecto } from '@/app/(admin)/admin/proyectos/upload-actions'
 
 const INPUT_CLASSES =
   'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20'
@@ -50,6 +52,12 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
   const [pending, startTransition] = useTransition()
   const [eliminando, startEliminarTransition] = useTransition()
   const [error, setError] = useState<string | null>(null)
+
+  // Una imagen quitada del proyecto se borra del bucket en segundo plano; si falla, queda
+  // huérfana pero ya no aparece en el formulario, que es lo que le importa a quien lo usa.
+  function borrarDelBucket(url: string) {
+    void eliminarImagenProyecto(url)
+  }
 
   function handleTitleChange(valor: string) {
     setTitle(valor)
@@ -302,21 +310,27 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
         <ImageUploader
           label="Foto de portada"
           required
-          slugProyecto={slug || 'proyecto'}
+          bucket="proyectos"
+          carpeta={slug || 'proyecto'}
+          onRemove={borrarDelBucket}
           value={coverUrl}
           onChange={setCoverUrl}
         />
         <ImageUploader
           label="Foto del 'antes'"
           helpText="Si tienes el antes, el contraste es lo más persuasivo."
-          slugProyecto={slug || 'proyecto'}
+          bucket="proyectos"
+          carpeta={slug || 'proyecto'}
+          onRemove={borrarDelBucket}
           value={beforeUrl}
           onChange={setBeforeUrl}
         />
         <ImageUploader
           label="Galería"
           multiple
-          slugProyecto={slug || 'proyecto'}
+          bucket="proyectos"
+          carpeta={slug || 'proyecto'}
+          onRemove={borrarDelBucket}
           value={galleryUrls}
           onChange={setGalleryUrls}
         />

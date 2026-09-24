@@ -1,7 +1,10 @@
 export type SubcategoriaDef = {
   slug: string;
   nombre: string;
+  // Valor exacto de products.subcategory
   dbValue: string;
+  // Valor exacto de products.category para los productos de esta subcategoría
+  dbCategory: string;
 };
 
 export type CategoriaDef = {
@@ -41,21 +44,25 @@ export const CATEGORIAS: CategoriaDef[] = [
         slug: "barreras-vehiculares-talanqueras",
         nombre: "Barreras Vehiculares (Talanqueras)",
         dbValue: "Barreras Vehiculares (Talanqueras)",
+        dbCategory: "Barreras Vehiculares",
       },
       {
         slug: "motores-para-portones-corredizos",
         nombre: "Motores para Portones Corredizos",
         dbValue: "Motores para Portones Corredizos",
+        dbCategory: "Motores",
       },
       {
         slug: "motores-para-portones-batientes",
         nombre: "Motores para Portones Batientes",
         dbValue: "Motores para Portones Batientes",
+        dbCategory: "Motores",
       },
       {
         slug: "motores-para-portones-seccionados",
         nombre: "Motores para Portones Seccionados",
         dbValue: "Motores para Portones Seccionados",
+        dbCategory: "Motores",
       },
     ],
     dbCategories: ["Motores", "Barreras Vehiculares"],
@@ -72,16 +79,19 @@ export const CATEGORIAS: CategoriaDef[] = [
         slug: "torniquetes-de-tripode",
         nombre: "Torniquetes de Trípode",
         dbValue: "Torniquetes de Trípode",
+        dbCategory: "Torniquetes",
       },
       {
         slug: "torniquetes-de-cuerpo-entero",
         nombre: "Torniquetes de Cuerpo Entero",
         dbValue: "Torniquetes de Cuerpo Entero",
+        dbCategory: "Torniquetes",
       },
       {
         slug: "puertas-peatonales-automaticas",
         nombre: "Puertas Peatonales Automáticas",
         dbValue: "Puertas Peatonales Automáticas",
+        dbCategory: "Puertas Automáticas",
       },
     ],
     dbCategories: ["Torniquetes", "Puertas Automáticas"],
@@ -94,12 +104,12 @@ export const CATEGORIAS: CategoriaDef[] = [
       "Sistemas de validación de identidad de alta precisión y hardware de gestión centralizada.",
     imagen: "/hero/control_de_acceso.jpg",
     subcategorias: [
-      { slug: "paneles-de-acceso", nombre: "Paneles de Acceso", dbValue: "Paneles de Acceso" },
-      { slug: "multibiometrico", nombre: "Multibiométrico", dbValue: "Multibiométrico" },
-      { slug: "reconocimiento-facial", nombre: "Reconocimiento Facial", dbValue: "Reconocimiento Facial" },
-      { slug: "huella", nombre: "Lectores de Huella", dbValue: "Huella" },
-      { slug: "biometrico", nombre: "Terminales Biométricos", dbValue: "Biométrico" },
-      { slug: "rfid", nombre: "Lectores RFID", dbValue: "RFID" },
+      { slug: "paneles-de-acceso", nombre: "Paneles de Acceso", dbValue: "Paneles de Acceso", dbCategory: "Control de Acceso" },
+      { slug: "multibiometrico", nombre: "Multibiométrico", dbValue: "Multibiométrico", dbCategory: "Control de Acceso" },
+      { slug: "reconocimiento-facial", nombre: "Reconocimiento Facial", dbValue: "Reconocimiento Facial", dbCategory: "Control de Acceso" },
+      { slug: "huella", nombre: "Lectores de Huella", dbValue: "Huella", dbCategory: "Control de Acceso" },
+      { slug: "biometrico", nombre: "Terminales Biométricos", dbValue: "Biométrico", dbCategory: "Control de Acceso" },
+      { slug: "rfid", nombre: "Lectores RFID", dbValue: "RFID", dbCategory: "Control de Acceso" },
     ],
     dbCategories: ["Biometría", "Control de Acceso", "Accesorios"],
   },
@@ -136,4 +146,16 @@ export function getUbicacionProducto(product: {
     (product.is_kit ? CATEGORIAS.find((cat) => cat.filtroKit) : undefined);
 
   return categoria ? { categoria } : undefined;
+}
+
+// Subcategoría (y su categoría del menú) a partir del valor guardado en products.subcategory
+export function getSubcategoriaPorDbValue(
+  dbValue: string | null | undefined
+): { categoria: CategoriaDef; subcategoria: SubcategoriaDef } | undefined {
+  if (!dbValue) return undefined;
+  for (const categoria of CATEGORIAS) {
+    const subcategoria = categoria.subcategorias.find((sub) => sub.dbValue === dbValue);
+    if (subcategoria) return { categoria, subcategoria };
+  }
+  return undefined;
 }
