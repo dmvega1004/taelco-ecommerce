@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { track } from '@/lib/analytics'
 
 // Definimos qué datos guardaremos en cada ítem del carrito
 export type CartItem = {
@@ -55,23 +56,36 @@ export const useCartStore = create<CartState>()(
         ),
       })),
 
-      addItem: (item) => set((state) => {
-        // Verificamos si esta línea (producto o variante puntual) ya está en el carrito
-        const existingItem = state.items.find((i) => i.id === item.id);
-        if (existingItem) {
-          // Si existe, sumamos 1 sin superar el stock. Se adopta el stock recién recibido
-          // porque viene de la ficha del producto y es más fresco que el guardado.
-          return {
-            items: state.items.map((i) =>
-              i.id === item.id
-                ? { ...i, stock: item.stock, quantity: Math.min(i.quantity + 1, limiteDe(item.stock)) }
-                : i
-            ),
-          };
-        }
-        // Si no existe, lo agregamos con cantidad 1
-        return { items: [...state.items, { ...item, quantity: 1 }] };
-      }),
+      addItem: (item) => {
+        track('add_to_cart', {
+          currency: 'COP',
+          value: item.price,
+          items: [{
+            item_id: item.productId,
+            item_name: item.name,
+            item_variant: item.variantName,
+            price: item.price,
+            quantity: 1,
+          }],
+        });
+        set((state) => {
+          // Verificamos si esta línea (producto o variante puntual) ya está en el carrito
+          const existingItem = state.items.find((i) => i.id === item.id);
+          if (existingItem) {
+            // Si existe, sumamos 1 sin superar el stock. Se adopta el stock recién recibido
+            // porque viene de la ficha del producto y es más fresco que el guardado.
+            return {
+              items: state.items.map((i) =>
+                i.id === item.id
+                  ? { ...i, stock: item.stock, quantity: Math.min(i.quantity + 1, limiteDe(item.stock)) }
+                  : i
+              ),
+            };
+          }
+          // Si no existe, lo agregamos con cantidad 1
+          return { items: [...state.items, { ...item, quantity: 1 }] };
+        });
+      },
 
       removeItem: (id) => set((state) => ({
         items: state.items.filter((i) => i.id !== id)

@@ -7,6 +7,7 @@ import { CheckCircle, Loader2, Send, TriangleAlert } from 'lucide-react'
 import { crearMensajeContacto } from '@/app/(storefront)/contacto/actions'
 import { useFormTimestamp } from '@/hooks/useFormTimestamp'
 import HoneypotField from '@/components/ui/HoneypotField'
+import { track } from '@/lib/analytics'
 import { EVENTO_ASUNTO_CONTACTO } from '@/components/contacto/BotonAsunto'
 import {
   ASUNTOS,
@@ -136,6 +137,7 @@ export default function ContactForm() {
         return
       }
 
+      track('generate_lead', { tipo: 'contacto' })
       setEnviado(true)
       setEnviando(false)
     } catch (error) {

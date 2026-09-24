@@ -43,7 +43,7 @@ export type CartLineInput = {
 }
 
 export type CrearOrdenResult =
-  | { ok: true; orderNumber: string; orderId: string; token: string }
+  | { ok: true; orderNumber: string; orderId: string; token: string; subtotal: number }
   | { ok: false; error: string; fieldErrors?: CheckoutErrors }
 
 // Mensaje exacto que devuelve la Server Action cuando el antispam detecta un bot.

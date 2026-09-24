@@ -9,6 +9,7 @@ export default function WhatsAppButton() {
   return (
     <a
       href={whatsappUrl(MENSAJE)}
+      data-origen="boton_flotante"
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Escribir por WhatsApp a soporte técnico de TAELCO"

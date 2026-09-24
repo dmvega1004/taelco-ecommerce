@@ -88,6 +88,7 @@ export default function GarantiasPage() {
             Escríbenos por{' '}
             <a
               href={whatsappUrl('Hola, quiero hacer efectiva la garantía de un equipo.')}
+              data-origen="garantias"
               target="_blank"
               rel="noopener noreferrer"
               className="font-semibold text-taelco-azul hover:underline"

@@ -123,6 +123,7 @@ export default function ProductCard({ product }: { product: Product }) {
           {product.quote_only ? (
             <a
               href={cotizacionWhatsappUrl}
+              data-origen="tarjeta_producto"
               target="_blank"
               rel="noopener noreferrer"
               className="relative z-10 w-full bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold py-2.5 rounded-lg transition-colors text-sm flex items-center justify-center gap-2"

@@ -88,6 +88,7 @@ export default function ServiciosPage() {
           </p>
           <Link
             href={whatsappUrl('Hola, quiero información sobre el servicio técnico de portones automáticos.')}
+            data-origen="servicios_hero"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-8 py-4 rounded-lg transition-colors text-sm md:text-base shadow-lg"
@@ -213,6 +214,7 @@ export default function ServiciosPage() {
           </h2>
           <Link
             href={whatsappUrl('Hola, necesito una cotización de instalación.')}
+            data-origen="servicios_cta"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-3 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-10 py-5 rounded-xl transition-colors text-base md:text-lg shadow-lg"

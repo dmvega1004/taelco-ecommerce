@@ -385,6 +385,7 @@ export async function crearOrden(
       orderNumber: orden.order_number,
       orderId: orden.id,
       token,
+      subtotal,
     }
   } catch (error) {
     console.error('[Checkout]', 'crearOrden', error)

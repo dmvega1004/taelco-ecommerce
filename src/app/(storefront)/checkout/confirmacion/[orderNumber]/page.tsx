@@ -127,6 +127,7 @@ export default async function ConfirmacionPage({ params, searchParams }: Props) 
             </div>
             <a
               href={contactoWhatsappUrl}
+              data-origen="confirmacion_pedido"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5b] text-white font-bold px-6 py-3 rounded-lg transition-colors flex-shrink-0"

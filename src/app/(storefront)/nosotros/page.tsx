@@ -375,6 +375,7 @@ export default function NosotrosPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href={whatsappCotizacion}
+              data-origen="nosotros_cta"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-8 py-4 rounded-lg transition-colors"

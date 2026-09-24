@@ -122,6 +122,7 @@ const PREGUNTAS: PreguntaFrecuente[] = [
         o por{' '}
         <a
           href={WHATSAPP_TECNICOS}
+          data-origen="contacto_tecnicos_banner"
           target="_blank"
           rel="noopener noreferrer"
           className="font-semibold text-taelco-azul hover:underline"
@@ -203,6 +204,7 @@ export default function ContactoPage() {
                 </BotonAsunto>
                 <a
                   href={whatsappUrl('Hola, quiero cotizar un proyecto.')}
+                  data-origen="contacto_tarjeta_cotizar"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={BOTON_SECUNDARIO}
@@ -225,6 +227,7 @@ export default function ContactoPage() {
               </p>
               <a
                 href={whatsappEmergencia}
+                data-origen="contacto_tarjeta_emergencia"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="mt-auto inline-flex items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-taelco-azul transition-colors hover:bg-slate-100"
@@ -263,6 +266,7 @@ export default function ContactoPage() {
                 </a>
                 <a
                   href={WHATSAPP_TECNICOS}
+                  data-origen="contacto_tarjeta_tecnicos"
                   target="_blank"
                   rel="noopener noreferrer"
                   className={BOTON_SECUNDARIO}
@@ -301,11 +305,11 @@ export default function ContactoPage() {
                   <Phone size={18} className="mt-0.5 flex-shrink-0 text-taelco-cian-dark" />
                   <div>
                     <p className="font-semibold text-taelco-carbon">WhatsApp y teléfono</p>
-                    <a href={`tel:+${CONTACTO.telefonoRaw}`} className={ENLACE_DATO}>
+                    <a href={`tel:+${CONTACTO.telefonoRaw}`} data-origen="contacto_datos" className={ENLACE_DATO}>
                       {CONTACTO.telefono}
                     </a>
                     {' · '}
-                    <a href={whatsappGeneral} target="_blank" rel="noopener noreferrer" className={ENLACE_DATO}>
+                    <a href={whatsappGeneral} data-origen="contacto_datos" target="_blank" rel="noopener noreferrer" className={ENLACE_DATO}>
                       WhatsApp
                     </a>
                   </div>
@@ -486,6 +490,7 @@ export default function ContactoPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href={whatsappGeneral}
+              data-origen="contacto_cta"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-8 py-4 rounded-lg transition-colors"
@@ -495,6 +500,7 @@ export default function ContactoPage() {
             </a>
             <a
               href={`tel:+${CONTACTO.telefonoRaw}`}
+              data-origen="contacto_cta"
               className="inline-flex items-center justify-center gap-2 border-2 border-white text-white hover:bg-white hover:text-taelco-carbon font-bold px-8 py-4 rounded-lg transition-colors"
             >
               <Phone size={20} />

@@ -8,6 +8,7 @@ import { CheckCircle, Loader2 } from 'lucide-react'
 import { suscribirNewsletter } from '@/app/(storefront)/newsletter-actions'
 import { useFormTimestamp } from '@/hooks/useFormTimestamp'
 import HoneypotField from '@/components/ui/HoneypotField'
+import { track } from '@/lib/analytics'
 
 type Estado = 'idle' | 'enviando' | 'exito' | 'error'
 
@@ -41,6 +42,7 @@ export default function NewsletterSection() {
       return
     }
 
+    track('newsletter_signup')
     setEstado('exito')
   }
 

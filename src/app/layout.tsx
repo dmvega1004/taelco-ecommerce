@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import { SITE_URL } from "@/lib/site";
 import { localBusinessSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
+import GoogleAnalytics from "@/components/seo/GoogleAnalytics";
 import "./globals.css";
 
 // 1. Inicializamos la fuente tipográfica limpia
@@ -27,6 +28,8 @@ export default function RootLayout({
       <body className={`${inter.variable} font-sans`}>
         <JsonLd data={localBusinessSchema()} />
         {children}
+        {/* Solo carga con NEXT_PUBLIC_GA_ID, con consentimiento y fuera del panel */}
+        <GoogleAnalytics />
       </body>
     </html>
   );

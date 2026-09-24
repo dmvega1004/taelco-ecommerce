@@ -75,6 +75,7 @@ export default async function StorefrontPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
               href={CTA_WHATSAPP_URL}
+              data-origen="inicio_cta"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-bold px-8 py-4 rounded-lg transition-colors"

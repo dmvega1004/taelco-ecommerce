@@ -184,6 +184,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       <div className="flex flex-shrink-0 flex-col gap-3 border-t border-slate-200 bg-slate-50 px-4 py-5">
         <a
           href={whatsappUrl('Hola, quiero más información sobre sus productos y servicios.')}
+          data-origen="menu_movil"
           target="_blank"
           rel="noopener noreferrer"
           onClick={onClose}
@@ -194,6 +195,7 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
         </a>
         <a
           href={`tel:+${CONTACTO.telefonoRaw}`}
+          data-origen="menu_movil"
           onClick={onClose}
           className="flex items-center justify-center gap-2 py-1 text-base font-bold text-slate-800"
         >

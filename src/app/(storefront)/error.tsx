@@ -53,6 +53,7 @@ export default function StorefrontError({
           ¿Sigue sin funcionar?{' '}
           <a
             href={SOPORTE_WHATSAPP_URL}
+            data-origen="pagina_error"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 font-semibold text-taelco-azul hover:text-taelco-azul-hover transition-colors"

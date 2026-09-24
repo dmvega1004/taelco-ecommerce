@@ -86,6 +86,7 @@ export default async function BusquedaPage({ searchParams }: Props) {
               </Link>
               <a
                 href={contactoWhatsappUrl}
+                data-origen="busqueda_sin_resultados"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 border border-slate-300 hover:border-taelco-azul hover:text-taelco-azul text-slate-700 font-semibold px-6 py-3 rounded-lg transition-colors"

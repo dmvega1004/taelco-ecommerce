@@ -60,6 +60,7 @@ export default function LocalSupportSection() {
             </Link>
             <a
               href={contactoWhatsappUrl}
+              data-origen="soporte_local"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-taelco-azul font-semibold hover:text-taelco-azul-hover transition-colors"

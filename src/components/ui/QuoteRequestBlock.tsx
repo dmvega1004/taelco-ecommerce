@@ -24,6 +24,7 @@ export default function QuoteRequestBlock({ product }: QuoteRequestBlockProps) {
 
       <a
         href={contactoWhatsappUrl}
+        data-origen="ficha_producto"
         target="_blank"
         rel="noopener noreferrer"
         className="w-full flex items-center justify-center gap-3 bg-taelco-azul hover:bg-taelco-azul-hover text-white font-semibold py-4 px-8 rounded-lg transition-colors duration-300 text-lg shadow-lg shadow-taelco-azul/30"

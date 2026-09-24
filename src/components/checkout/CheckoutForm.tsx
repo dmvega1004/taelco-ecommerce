@@ -6,12 +6,13 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Info, Loader2, Lock, Package, TriangleAlert, Wrench } from 'lucide-react'
-import { useCartStore } from '@/lib/store'
+import { useCartStore, type CartItem } from '@/lib/store'
 import { useHasMounted } from '@/hooks/useHasMounted'
 import { useFormTimestamp } from '@/hooks/useFormTimestamp'
 import HoneypotField from '@/components/ui/HoneypotField'
 import { formatCOP } from '@/lib/utils'
 import { whatsappUrl } from '@/lib/contacto'
+import { track } from '@/lib/analytics'
 import { crearOrden } from '@/app/(storefront)/checkout/actions'
 import {
   DEPARTAMENTOS,
@@ -64,6 +65,17 @@ function Campo({
   )
 }
 
+// Solo datos del producto: nada del cliente
+function itemsAnalitica(items: CartItem[]) {
+  return items.map((item) => ({
+    item_id: item.productId,
+    item_name: item.name,
+    item_variant: item.variantName,
+    price: item.price,
+    quantity: item.quantity,
+  }))
+}
+
 export default function CheckoutForm() {
   const router = useRouter()
   const items = useCartStore((state) => state.items)
@@ -76,11 +88,23 @@ export default function CheckoutForm() {
   const alertaRef = useRef<HTMLDivElement>(null)
   const honeypotRef = useRef<HTMLInputElement>(null)
   const marcaTiempo = useFormTimestamp()
+  const inicioRegistrado = useRef(false)
 
   // Sin productos no hay nada que pagar
   useEffect(() => {
     if (montado && items.length === 0 && !enviando) router.replace('/carrito')
   }, [montado, items.length, enviando, router])
+
+  // begin_checkout una sola vez por visita a la página, cuando el carrito ya se leyó
+  useEffect(() => {
+    if (!montado || items.length === 0 || inicioRegistrado.current) return
+    inicioRegistrado.current = true
+    track('begin_checkout', {
+      currency: 'COP',
+      value: items.reduce((acc, item) => acc + item.price * item.quantity, 0),
+      items: itemsAnalitica(items),
+    })
+  }, [montado, items])
 
   useEffect(() => {
     if (errorServidor) alertaRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
@@ -164,6 +188,14 @@ export default function CheckoutForm() {
         return
       }
 
+      // Valor calculado por el servidor, no el del carrito
+      track('purchase', {
+        transaction_id: resultado.orderNumber,
+        currency: 'COP',
+        value: resultado.subtotal,
+        items: itemsAnalitica(items),
+      })
+
       // El carrito se vacía en la página de confirmación
       router.push(
         `/checkout/confirmacion/${encodeURIComponent(resultado.orderNumber)}?t=${encodeURIComponent(resultado.token)}`
@@ -196,6 +228,7 @@ export default function CheckoutForm() {
               {errorServidor === ERROR_ANTISPAM ? (
                 <a
                   href={whatsappUrl('Hola, intenté hacer un pedido en la tienda y no pude completarlo.')}
+                  data-origen="checkout_error"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="mt-2 inline-flex items-center gap-1.5 font-semibold underline hover:text-red-900"

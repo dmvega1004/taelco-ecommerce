@@ -9,6 +9,7 @@ import { formatCOP } from '@/lib/utils'
 import { crearCotizacion } from '@/app/(storefront)/carrito/actions'
 import { useFormTimestamp } from '@/hooks/useFormTimestamp'
 import HoneypotField from '@/components/ui/HoneypotField'
+import { track } from '@/lib/analytics'
 import {
   DEPARTAMENTOS,
   FORMULARIO_COTIZACION_VACIO,
@@ -206,6 +207,7 @@ function QuoteRequestDialog({ onClose }: { onClose: () => void }) {
         return
       }
 
+      track('generate_lead', { tipo: 'cotizacion' })
       setEnviado(true)
       setEnviando(false)
     } catch (error) {

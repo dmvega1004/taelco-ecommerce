@@ -80,6 +80,7 @@ export default function EnviosDevolucionesPage() {
           Escríbenos por{' '}
           <a
             href={whatsappUrl('Hola, quiero iniciar una devolución.')}
+            data-origen="envios_devoluciones"
             target="_blank"
             rel="noopener noreferrer"
             className="font-semibold text-taelco-azul hover:underline"

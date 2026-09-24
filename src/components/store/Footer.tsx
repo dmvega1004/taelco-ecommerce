@@ -5,6 +5,7 @@ import { CATEGORIAS } from "@/lib/categorias";
 import { MARCAS } from "@/lib/marcas";
 import { CONTACTO, whatsappUrl } from "@/lib/contacto";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
+import CookieSettingsLink from "@/components/ui/CookieSettingsLink";
 
 const ENLACES_EMPRESA = [
   { label: "Nosotros", href: "/nosotros" },
@@ -28,6 +29,7 @@ export default function Footer() {
           </h2>
           <a
             href={whatsappUrl("Hola, tengo una inquietud y necesito asesoría técnica.")}
+            data-origen="footer_cta"
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 text-taelco-cian text-2xl md:text-3xl font-bold hover:text-white transition-colors mb-6"
@@ -118,6 +120,7 @@ export default function Footer() {
               <li>
                 <a
                   href={`tel:+${CONTACTO.telefonoRaw}`}
+                  data-origen="footer"
                   className="flex items-center gap-2 hover:text-white transition-colors"
                 >
                   <Phone size={16} className="text-taelco-cian flex-shrink-0" />
@@ -127,6 +130,7 @@ export default function Footer() {
               <li>
                 <a
                   href={whatsappUrl("Hola, quiero más información sobre sus productos.")}
+                  data-origen="footer"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-2 hover:text-white transition-colors"
@@ -177,7 +181,10 @@ export default function Footer() {
       {/* Barra inferior */}
       <div className="border-t border-slate-700">
         <div className="max-w-7xl mx-auto px-4 md:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-          <p>© 2026 TAELCO. Todos los derechos reservados.</p>
+          <p>
+            © 2026 TAELCO. Todos los derechos reservados.
+            <CookieSettingsLink className="ml-3 underline underline-offset-2 hover:text-white transition-colors" />
+          </p>
           <p>{MARCAS.map((marca) => marca.nombre).join(" · ")}</p>
           <div className="flex items-center gap-4">
             <a

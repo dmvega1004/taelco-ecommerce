@@ -219,6 +219,7 @@ export default async function ProyectoDetallePage({ params }: Props) {
           <div className="flex flex-col items-center justify-center gap-4 sm:flex-row">
             <a
               href={CTA_WHATSAPP_URL}
+              data-origen="proyecto_cta"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 rounded-lg bg-taelco-azul px-8 py-4 font-bold text-white transition-colors hover:bg-taelco-azul-hover"

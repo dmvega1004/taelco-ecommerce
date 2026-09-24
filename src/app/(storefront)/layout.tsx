@@ -1,6 +1,7 @@
 import Navbar from "@/components/store/Navbar";
 import Footer from "@/components/store/Footer";
 import WhatsAppButton from "@/components/ui/WhatsAppButton";
+import CookieConsent from "@/components/ui/CookieConsent";
 import React from "react";
 
 export default function StorefrontLayout({
@@ -16,6 +17,7 @@ export default function StorefrontLayout({
             </main>
             <Footer/>
             <WhatsAppButton/>
+            <CookieConsent/>
         </div>
     );
 }
