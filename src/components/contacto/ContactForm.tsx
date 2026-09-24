@@ -1,12 +1,13 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ChangeEvent, FormEvent, ReactNode } from 'react'
 import Link from 'next/link'
 import { CheckCircle, Loader2, Send, TriangleAlert } from 'lucide-react'
 import { crearMensajeContacto } from '@/app/(storefront)/contacto/actions'
 import { useFormTimestamp } from '@/hooks/useFormTimestamp'
 import HoneypotField from '@/components/ui/HoneypotField'
+import { EVENTO_ASUNTO_CONTACTO } from '@/components/contacto/BotonAsunto'
 import {
   ASUNTOS,
   FORMULARIO_CONTACTO_VACIO,
@@ -64,6 +65,18 @@ export default function ContactForm() {
 
   const honeypotRef = useRef<HTMLInputElement>(null)
   const marcaTiempo = useFormTimestamp()
+
+  // Las tarjetas de la página piden un asunto: se preselecciona si es una opción válida
+  useEffect(() => {
+    const alPedirAsunto = (e: Event) => {
+      const asunto = (e as CustomEvent<string>).detail
+      if (!(ASUNTOS as readonly string[]).includes(asunto)) return
+      setDatos((previos) => ({ ...previos, asunto }))
+      setErrores((previos) => ({ ...previos, asunto: undefined }))
+    }
+    window.addEventListener(EVENTO_ASUNTO_CONTACTO, alPedirAsunto)
+    return () => window.removeEventListener(EVENTO_ASUNTO_CONTACTO, alPedirAsunto)
+  }, [])
 
   const actualizar = (campo: keyof ContactFormData) => (
     e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>

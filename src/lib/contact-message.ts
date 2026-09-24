@@ -2,9 +2,9 @@
 // Server Action las repite, porque nada de lo que llega del navegador es confiable.
 
 export const ASUNTOS = [
+  'Cotización de proyecto',
   'Consulta sobre un producto',
   'Soporte técnico',
-  'Cotización de instalación',
   'Garantías',
   'Otro',
 ] as const
