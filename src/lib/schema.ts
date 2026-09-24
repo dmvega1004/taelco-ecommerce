@@ -72,12 +72,26 @@ const disponibilidad = (stock: number) =>
 
 const vendedor = { '@type': 'Organization', '@id': NEGOCIO_ID, name: CONTACTO.nombre }
 
+// Política de devoluciones publicada en /envios-devoluciones; si cambia, se ajusta solo aquí
+function politicaDevolucion(): JsonLdObject {
+  return {
+    '@type': 'MerchantReturnPolicy',
+    applicableCountry: 'CO',
+    returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+    merchantReturnDays: 5,
+    returnMethod: 'https://schema.org/ReturnByMail',
+    returnFees: 'https://schema.org/ReturnFeesCustomerResponsibility',
+    merchantReturnLink: `${SITE_URL}/envios-devoluciones`,
+  }
+}
+
 function productOffers(product: Product, variants: ProductVariant[], url: string): JsonLdObject | undefined {
   // Los productos bajo cotización no tienen precio publicable
   if (product.quote_only) return undefined
 
   if (variants.length > 0) {
     const precios = variants.map((variant) => variant.price)
+    const devolucion = politicaDevolucion()
     return {
       '@type': 'AggregateOffer',
       priceCurrency: 'COP',
@@ -87,6 +101,7 @@ function productOffers(product: Product, variants: ProductVariant[], url: string
       availability: disponibilidad(Math.max(...variants.map((variant) => variant.stock))),
       url,
       seller: vendedor,
+      hasMerchantReturnPolicy: devolucion,
       offers: variants.map((variant) => ({
         '@type': 'Offer',
         name: variant.name,
@@ -96,6 +111,7 @@ function productOffers(product: Product, variants: ProductVariant[], url: string
         availability: disponibilidad(variant.stock),
         url,
         seller: vendedor,
+        hasMerchantReturnPolicy: devolucion,
       })),
     }
   }
@@ -107,6 +123,7 @@ function productOffers(product: Product, variants: ProductVariant[], url: string
     availability: disponibilidad(product.stock),
     url,
     seller: vendedor,
+    hasMerchantReturnPolicy: politicaDevolucion(),
   }
 }
 
