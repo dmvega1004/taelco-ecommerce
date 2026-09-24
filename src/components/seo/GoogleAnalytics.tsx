@@ -3,7 +3,7 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
-import { GA_ID, esRutaSinAnalitica, track } from '@/lib/analytics'
+import { GA_ID, desactivarGA, esRutaSinAnalitica, track } from '@/lib/analytics'
 import { useConsentimiento } from '@/hooks/useConsentimiento'
 
 // Consent Mode v2: todo arranca en "denied" y solo analytics_storage pasa a "granted" porque el aviso
@@ -48,11 +48,11 @@ export default function GoogleAnalytics() {
   const ruta = usePathname()
   const consentimiento = useConsentimiento()
 
-  // Si el visitante navega del sitio al panel sin recargar, GA ya cargado deja de enviar datos
+  // GA ya cargado deja de enviar datos si el visitante navega al panel sin recargar o retira su
+  // consentimiento; se recalcula en cada cambio de ruta para que navegar no lo reactive
   useEffect(() => {
-    if (!GA_ID) return
-    ;(window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = esRutaSinAnalitica(ruta)
-  }, [ruta])
+    desactivarGA(esRutaSinAnalitica(ruta) || consentimiento !== 'aceptado')
+  }, [ruta, consentimiento])
 
   useEffect(() => {
     if (!GA_ID) return

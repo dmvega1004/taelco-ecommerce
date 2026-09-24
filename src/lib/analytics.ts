@@ -11,6 +11,12 @@ declare global {
 
 export const GA_ID = process.env.NEXT_PUBLIC_GA_ID
 
+// Interruptor oficial de gtag: con true, GA ya cargado deja de enviar cualquier dato
+export function desactivarGA(desactivado: boolean): void {
+  if (!GA_ID) return
+  ;(window as unknown as Record<string, boolean>)[`ga-disable-${GA_ID}`] = desactivado
+}
+
 // Rutas del panel: nunca cargan ni envían datos a Analytics
 const RUTAS_SIN_ANALITICA = ['/admin', '/login', '/auth']
 
@@ -65,9 +71,11 @@ export function abrirAvisoCookies(): void {
   window.dispatchEvent(new Event(EVENTO_ABRIR_AVISO))
 }
 
-// Si el visitante acepta y luego cambia a rechazar: GA deja de usar cookies y se borran las que ya creó
+// Si el visitante acepta y luego cambia a rechazar: GA deja de enviar datos y de usar cookies,
+// y se borran las que ya creó
 function revocarAnalitica(): void {
   window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
+  desactivarGA(true)
 
   const dominios = ['', window.location.hostname, `.${window.location.hostname.replace(/^www\./, '')}`]
   document.cookie.split(';').forEach((cookie) => {
