@@ -16,8 +16,7 @@ import fotoProcesoColumnas from '../../public/servicios/proceso-1-columnas.jpg'
 import fotoProcesoMontaje from '../../public/servicios/proceso-2-montaje-hoja.jpg'
 import fotoProcesoInstalado from '../../public/servicios/proceso-3-porton-instalado.jpg'
 import fotoOrnamentalNoche from '../../public/servicios/porton-ornamental-noche.jpg'
-// proceso-4-automatizado.jpg aún no está en public/servicios: se usa esta foto de /nosotros
-import fotoBrazoElectromecanico from '../../public/nosotros/brazo-electromecanico.jpg'
+import fotoProcesoAutomatizado from '../../public/servicios/proceso-4-automatizado.jpg'
 import fotoServicioTecnico from '../../public/hero/servicio_tecnico_porton_electrico.jpg'
 import fotoControlAcceso from '../../public/hero/control_de_acceso.jpg'
 import fotoMotobomba from '../../public/nosotros/motobomba.jpg'
@@ -333,7 +332,7 @@ export const SERVICIOS: Servicio[] = [
           },
           {
             titulo: 'Automatización con motor y accesorios',
-            fotos: [{ src: fotoBrazoElectromecanico, alt: 'Motor de brazo electromecánico instalado en la hoja de un portón batiente' }],
+            fotos: [{ src: fotoProcesoAutomatizado, alt: 'El mismo portón con motores y columnas enchapadas' }],
           },
           { titulo: `Entrega con orden de trabajo firmada y ${GARANTIA_MANO_OBRA}`, fotos: [] },
         ],
