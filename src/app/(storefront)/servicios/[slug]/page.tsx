@@ -10,6 +10,7 @@ import BotonServicio from '@/components/servicios/BotonServicio'
 import SeccionServicio from '@/components/servicios/SeccionServicio'
 import ProyectosRelacionados from '@/components/servicios/ProyectosRelacionados'
 import TarjetaServicio from '@/components/servicios/TarjetaServicio'
+import PreguntasFrecuentes from '@/components/contacto/PreguntasFrecuentes'
 
 // Los proyectos relacionados salen de la base: se regeneran cada 5 minutos
 export const revalidate = 300
@@ -109,6 +110,17 @@ export default async function ServicioPage({ params }: Props) {
           </div>
         </section>
       ))}
+
+      {servicio.preguntas && servicio.preguntas.length > 0 && (
+        <section className="px-4 py-16 md:px-8 md:py-20">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="mb-10 text-center text-2xl font-extrabold text-taelco-carbon md:text-3xl">Preguntas frecuentes</h2>
+            <PreguntasFrecuentes
+              preguntas={servicio.preguntas.map(({ pregunta, respuesta }) => ({ pregunta, respuesta: <p>{respuesta}</p> }))}
+            />
+          </div>
+        </section>
+      )}
 
       <ProyectosRelacionados filtro={servicio.proyectosRelacionados} titulo="Proyectos relacionados" fondo="bg-slate-50" />
 

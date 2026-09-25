@@ -4,7 +4,7 @@
 
 import type { StaticImageData } from 'next/image'
 import type { LucideIcon } from 'lucide-react'
-import { Building2, Fingerprint, Hammer, Settings, ShieldCheck, Wrench } from 'lucide-react'
+import { Droplets, Fingerprint, Hammer, Settings, ShieldCheck, Wrench } from 'lucide-react'
 import { CONTACTO } from '@/lib/contacto'
 import { MARCAS } from '@/lib/marcas'
 import type { Sector, WorkType } from '@/lib/proyectos'
@@ -21,7 +21,7 @@ import fotoOrnamentalNoche from '../../public/servicios/porton-ornamental-noche.
 import fotoBrazoElectromecanico from '../../public/nosotros/brazo-electromecanico.jpg'
 import fotoServicioTecnico from '../../public/hero/servicio_tecnico_porton_electrico.jpg'
 import fotoControlAcceso from '../../public/hero/control_de_acceso.jpg'
-import fotoTableroElectrico from '../../public/nosotros/tablero-electrico.jpg'
+import fotoMotobomba from '../../public/nosotros/motobomba.jpg'
 
 export type FotoServicio = { src: StaticImageData; alt: string }
 
@@ -41,7 +41,9 @@ export type BotonServicio =
 // ── Secciones de contenido de cada página de servicio ──
 
 export type SeccionServicio =
-  | { tipo: 'lista'; titulo: string; items: string[] }
+  | { tipo: 'lista'; titulo: string; intro?: string; items: string[] }
+  // Lista de partes con nombre destacado: "Control de nivel: flotadores o electroniveles..."
+  | { tipo: 'partes'; titulo: string; intro?: string; items: { titulo: string; texto: string }[] }
   | { tipo: 'etiquetas'; titulo: string; items: string[]; nota?: string }
   | { tipo: 'texto'; titulo: string; parrafos: string[]; enlace?: { href: string; texto: string } }
   | { tipo: 'pasos'; titulo: string; pasos: string[] }
@@ -420,27 +422,68 @@ export const SERVICIOS: Servicio[] = [
     },
   },
   {
-    slug: 'mantenimiento-electromecanico',
-    nombre: 'Mantenimiento electromecánico para empresas',
-    nombreCorto: 'Mantenimiento electromecánico',
-    icono: Building2,
-    resumen: 'Puertas, portones, tableros eléctricos y motobombas en sedes y bodegas.',
-    imagen: { src: fotoTableroElectrico, alt: 'Limpieza de un tablero eléctrico durante un mantenimiento' },
-    metaTitulo: `Mantenimiento electromecánico para empresas en ${CONTACTO.departamento} | TAELCO`,
+    slug: 'motobombas-y-tableros-electricos',
+    nombre: 'Motobombas y tableros eléctricos',
+    nombreCorto: 'Motobombas y tableros eléctricos',
+    icono: Droplets,
+    resumen:
+      'Mantenimiento de motobombas y equipos de presión, y tableros eléctricos armados desde cero para que las bombas funcionen solas.',
+    imagen: { src: fotoMotobomba, alt: 'Motobomba con tanque de presión y manómetro durante un mantenimiento' },
+    metaTitulo: `Mantenimiento de motobombas y tableros eléctricos en ${CONTACTO.municipio} | TAELCO`,
     metaDescripcion:
-      'Mantenimiento preventivo y correctivo de puertas automáticas, portones, tableros eléctricos y sistemas de motobombas en sedes, bodegas y centros comerciales.',
-    titulo: 'Mantenimiento electromecánico para empresas',
+      'Mantenimiento de motobombas centrífugas, periféricas y contra incendio, y equipos de presión. Armado de tableros eléctricos desde cero e instalación para el funcionamiento automático de las bombas.',
+    titulo: 'Motobombas y tableros eléctricos',
     entrada:
-      'Trabajamos en subestaciones eléctricas, zonas francas y centros comerciales, donde la seguridad y la documentación no son opcionales. Llevamos esa disciplina a cada sede, bodega o local que atendemos.',
+      'Cuando la bomba falla, el edificio se queda sin agua. Mantenemos los equipos de bombeo y armamos los tableros que los controlan, para que las bombas enciendan, se apaguen y se turnen solas, sin que nadie tenga que estar pendiente.',
     secciones: [
       {
         tipo: 'lista',
-        titulo: 'Qué atendemos',
+        titulo: 'Equipos que atendemos',
         items: [
-          'Puertas automáticas y portones de sedes y bodegas',
-          'Tableros eléctricos',
-          'Sistemas de motobombas',
-          'Mantenimiento eléctrico y locativo en locales comerciales',
+          'Motobombas centrífugas',
+          'Motobombas periféricas',
+          'Equipos de presión para edificios y conjuntos residenciales',
+          'Motobombas de la red contra incendio',
+          'Tableros eléctricos de control y fuerza',
+        ],
+      },
+      {
+        tipo: 'lista',
+        titulo: 'Mantenimiento de motobombas',
+        intro: 'Preventivo y correctivo. En cada visita revisamos:',
+        items: [
+          'Voltaje y consumo de corriente del motor',
+          'Rodamientos, sello mecánico, ruidos y vibraciones',
+          'Presiones de arranque y parada del equipo de presión',
+          'Funcionamiento del control de nivel',
+          'Conexiones eléctricas, ajuste de bornes y protecciones',
+          'Funcionamiento automático y alternancia entre bombas',
+        ],
+      },
+      {
+        tipo: 'partes',
+        titulo: 'Tableros eléctricos armados desde cero',
+        intro:
+          'Diseñamos y armamos el tablero según la potencia y el número de bombas, y lo instalamos completo en sitio:',
+        items: [
+          { titulo: 'Arranque y protección', texto: 'contactores, relés térmicos y breakers que protegen el motor.' },
+          { titulo: 'Control de nivel', texto: 'flotadores o electroniveles que encienden y apagan la bomba sola.' },
+          { titulo: 'Alternancia de bombas', texto: 'dos bombas que trabajan por turnos, y una respalda a la otra si falla.' },
+          { titulo: 'Variador de frecuencia', texto: 'presión constante y menor consumo de energía.' },
+        ],
+      },
+      {
+        tipo: 'texto',
+        titulo: 'Instalación para funcionamiento automático',
+        parrafos: [
+          `Conexiones eléctricas, montaje del tablero, instalación del control de nivel, pruebas de funcionamiento automático y puesta en marcha. Al terminar entregamos la orden de trabajo firmada. La instalación y las reparaciones tienen ${GARANTIA_MANO_OBRA}.`,
+        ],
+      },
+      {
+        tipo: 'texto',
+        titulo: 'Para empresas',
+        parrafos: [
+          'Trabajamos en subestaciones eléctricas, zonas francas y centros comerciales, donde la seguridad y la documentación no son opcionales. También atendemos el mantenimiento eléctrico de sedes, bodegas y locales comerciales.',
         ],
       },
       {
@@ -449,16 +492,36 @@ export const SERVICIOS: Servicio[] = [
         parrafos: [`Área metropolitana de ${CONTACTO.municipio}. Proyectos en el resto de ${CONTACTO.departamento} según su alcance.`],
       },
     ],
+    preguntas: [
+      {
+        pregunta: '¿Cada cuánto se hace mantenimiento a una motobomba?',
+        respuesta: 'Depende de las horas de trabajo del equipo. En la visita técnica revisamos el estado y te recomendamos la frecuencia.',
+      },
+      {
+        pregunta: '¿Pueden automatizar una bomba que hoy se enciende a mano?',
+        respuesta: 'Sí. Armamos el tablero con control de nivel para que la bomba encienda y se apague sola.',
+      },
+      {
+        pregunta: '¿Atienden bombas de cualquier marca?',
+        respuesta: 'Sí, instaladas por nosotros o por otros.',
+      },
+    ],
     botones: [
       {
         tipo: 'whatsapp',
-        texto: 'Solicitar propuesta para mi empresa',
-        origen: 'servicio_mantenimiento_electromecanico_cta',
+        texto: 'Solicitar mantenimiento de motobombas',
+        origen: 'servicio_motobombas_y_tableros_electricos_cta',
       },
-      { tipo: 'formulario', texto: 'Formulario de cotización empresarial', asunto: 'Cotización de proyecto' },
+      {
+        tipo: 'whatsapp',
+        texto: 'Cotizar un tablero eléctrico',
+        mensaje: 'Hola, quiero cotizar un tablero eléctrico para mis motobombas.',
+        origen: 'servicio_motobombas_y_tableros_electricos_tablero',
+      },
+      { tipo: 'formulario', texto: 'Propuesta para mi empresa', asunto: 'Cotización de proyecto' },
     ],
-    mensajeWhatsapp: 'Hola, quiero una propuesta de mantenimiento electromecánico para mi empresa.',
-    origen: 'servicio_mantenimiento_electromecanico',
+    mensajeWhatsapp: 'Hola, quiero solicitar mantenimiento para mis motobombas.',
+    origen: 'servicio_motobombas_y_tableros_electricos',
     proyectosRelacionados: { tiposTrabajo: ['mantenimiento'], sectores: ['industria', 'comercio', 'institucion'] },
   },
 ]

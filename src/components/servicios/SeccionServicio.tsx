@@ -19,6 +19,7 @@ export default function SeccionServicio({ seccion, origen }: { seccion: Seccion;
       return (
         <div>
           <h2 className={H2}>{seccion.titulo}</h2>
+          {seccion.intro && <p className="-mt-2 mb-6 max-w-3xl text-lg leading-relaxed text-slate-600">{seccion.intro}</p>}
           <ul className="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
             {seccion.items.map((item) => (
               <li key={item} className="flex gap-3 text-slate-700 leading-relaxed">
@@ -26,6 +27,23 @@ export default function SeccionServicio({ seccion, origen }: { seccion: Seccion;
                   <Check size={14} aria-hidden="true" className="text-taelco-cian-dark" />
                 </span>
                 {item}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )
+
+    case 'partes':
+      return (
+        <div>
+          <h2 className={H2}>{seccion.titulo}</h2>
+          {seccion.intro && <p className="-mt-2 mb-6 max-w-3xl text-lg leading-relaxed text-slate-600">{seccion.intro}</p>}
+          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {seccion.items.map((item) => (
+              <li key={item.titulo} className="rounded-2xl border border-slate-200 bg-white p-6">
+                <p className="leading-relaxed text-slate-600">
+                  <strong className="text-taelco-carbon">{item.titulo}:</strong> {item.texto}
+                </p>
               </li>
             ))}
           </ul>

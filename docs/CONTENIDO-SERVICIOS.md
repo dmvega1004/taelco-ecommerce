@@ -56,7 +56,7 @@ real son técnicos con formación tecnológica, coordinados por un ingeniero tit
 3. **Instalación de automatización.** Motores para portones corredizos, batientes y seccionados, puertas de vidrio, cortinas y barreras.
 4. **Fabricación de portones.** Portones a la medida, listos para automatizar.
 5. **Control de acceso y seguridad electrónica.** Biometría, lectores RFID, torniquetes y cámaras.
-6. **Mantenimiento electromecánico para empresas.** Puertas, portones, tableros eléctricos y motobombas en sedes y bodegas.
+6. **Motobombas y tableros eléctricos.** Mantenimiento de motobombas y equipos de presión, y tableros armados desde cero para que las bombas funcionen solas.
 
 ### Cómo trabajamos (proceso en 5 pasos)
 1. **Nos cuentas qué necesitas.** Por WhatsApp, llamada o formulario.
@@ -297,27 +297,70 @@ usuarios y registros de acceso (enlazar a /nosotros#tecnologia si existe el ancl
 
 ---
 
-## 7. `/servicios/mantenimiento-electromecanico`
+## 7. `/servicios/motobombas-y-tableros-electricos`
 
-**Meta título:** Mantenimiento electromecánico para empresas en Santander | TAELCO
-**Meta descripción:** Mantenimiento preventivo y correctivo de puertas automáticas, portones, tableros eléctricos y sistemas de motobombas en sedes, bodegas y centros comerciales.
+Reemplaza a `/servicios/mantenimiento-electromecanico`. La dirección antigua redirige de
+forma permanente (308) a la nueva.
 
-- Título: Mantenimiento electromecánico para empresas
-- Entrada: Trabajamos en subestaciones eléctricas, zonas francas y centros comerciales,
-  donde la seguridad y la documentación no son opcionales. Llevamos esa disciplina a cada
-  sede, bodega o local que atendemos.
+Nombre en tarjetas y menú: **Motobombas y tableros eléctricos**
+Resumen para la tarjeta: Mantenimiento de motobombas y equipos de presión, y tableros
+eléctricos armados desde cero para que las bombas funcionen solas.
 
-### Qué atendemos
-- Puertas automáticas y portones de sedes y bodegas
-- Tableros eléctricos
-- Sistemas de motobombas
-- Mantenimiento eléctrico y locativo en locales comerciales
+**Meta título:** Mantenimiento de motobombas y tableros eléctricos en Bucaramanga | TAELCO
+**Meta descripción:** Mantenimiento de motobombas centrífugas, periféricas y contra incendio, y equipos de presión. Armado de tableros eléctricos desde cero e instalación para el funcionamiento automático de las bombas.
+
+- Título: Motobombas y tableros eléctricos
+- Entrada: Cuando la bomba falla, el edificio se queda sin agua. Mantenemos los equipos de
+  bombeo y armamos los tableros que los controlan, para que las bombas enciendan, se apaguen
+  y se turnen solas, sin que nadie tenga que estar pendiente.
+
+### Equipos que atendemos
+- Motobombas centrífugas
+- Motobombas periféricas
+- Equipos de presión para edificios y conjuntos residenciales
+- Motobombas de la red contra incendio
+- Tableros eléctricos de control y fuerza
+
+### Mantenimiento de motobombas
+Preventivo y correctivo. En cada visita revisamos:
+- Voltaje y consumo de corriente del motor
+- Rodamientos, sello mecánico, ruidos y vibraciones
+- Presiones de arranque y parada del equipo de presión
+- Funcionamiento del control de nivel
+- Conexiones eléctricas, ajuste de bornes y protecciones
+- Funcionamiento automático y alternancia entre bombas
+
+### Tableros eléctricos armados desde cero
+Diseñamos y armamos el tablero según la potencia y el número de bombas, y lo instalamos
+completo en sitio:
+- **Arranque y protección:** contactores, relés térmicos y breakers que protegen el motor.
+- **Control de nivel:** flotadores o electroniveles que encienden y apagan la bomba sola.
+- **Alternancia de bombas:** dos bombas que trabajan por turnos, y una respalda a la otra si falla.
+- **Variador de frecuencia:** presión constante y menor consumo de energía.
+
+### Instalación para funcionamiento automático
+Conexiones eléctricas, montaje del tablero, instalación del control de nivel, pruebas de
+funcionamiento automático y puesta en marcha. Al terminar entregamos la orden de trabajo
+firmada. La instalación y las reparaciones tienen garantía de 3 meses sobre la mano de obra.
+
+### Para empresas
+Trabajamos en subestaciones eléctricas, zonas francas y centros comerciales, donde la
+seguridad y la documentación no son opcionales. También atendemos el mantenimiento eléctrico
+de sedes, bodegas y locales comerciales.
 
 ### Cobertura
 Área metropolitana de Bucaramanga. Proyectos en el resto de Santander según su alcance.
 
-- Proyectos relacionados: tipo `mantenimiento` con sector `industria`, `comercio` o `institucion`
-- CTA: Solicitar propuesta para mi empresa (WhatsApp) · Formulario de cotización empresarial
+- Proyectos relacionados: los que tengan este servicio asignado en el panel
+- Galería: fotos del módulo Galería asignadas a este servicio
+- CTA: Solicitar mantenimiento de motobombas (WhatsApp) · Cotizar un tablero eléctrico (WhatsApp) · Propuesta para mi empresa (formulario)
+
+Preguntas frecuentes propias:
+- **¿Cada cuánto se hace mantenimiento a una motobomba?** Depende de las horas de trabajo
+  del equipo. En la visita técnica revisamos el estado y te recomendamos la frecuencia.
+- **¿Pueden automatizar una bomba que hoy se enciende a mano?** Sí. Armamos el tablero con
+  control de nivel para que la bomba encienda y se apague sola.
+- **¿Atienden bombas de cualquier marca?** Sí, instaladas por nosotros o por otros.
 
 ---
 
@@ -337,7 +380,9 @@ Fotos reales de trabajos de TAELCO, entregadas el 24 de septiembre de 2026.
 | `proceso-4-automatizado.jpg` | El mismo portón con motores y columnas enchapadas | Proceso de Fabricación, paso 5 |
 | `porton-ornamental-noche.jpg` | El portón terminado, de noche e iluminado | Galería de Fabricación (opcional) |
 
-Reparación, Control de acceso y Mantenimiento electromecánico usan por ahora las fotos de
-`public/nosotros/` y de `public/hero/`, hasta que TAELCO envíe fotos propias.
+Reparación, Control de acceso y Motobombas usan por ahora las fotos de `public/nosotros/`
+y de `public/hero/`. Desde ahora, las fotos nuevas de cualquier servicio se suben desde el
+panel (módulo Galería), sin tocar el código; una foto de la galería marcada como portada
+reemplaza la portada fija del servicio.
 
 Textos alternativos descriptivos, sin nombres de clientes ni ubicaciones exactas.
