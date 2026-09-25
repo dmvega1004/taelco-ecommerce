@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { SERVICIOS, getServicio, type SeccionServicio as Seccion } from '@/lib/servicios'
 import { SITE_URL } from '@/lib/site'
 import { serviceSchema } from '@/lib/schema'
+import { altPorDefecto, getFotosServicio, getImagenServicio, urlAbsolutaImagen } from '@/lib/galeria'
 import JsonLd from '@/components/seo/JsonLd'
 import MigasDePan from '@/components/seo/MigasDePan'
 import BotonServicio from '@/components/servicios/BotonServicio'
@@ -11,6 +12,7 @@ import SeccionServicio from '@/components/servicios/SeccionServicio'
 import ProyectosRelacionados from '@/components/servicios/ProyectosRelacionados'
 import TarjetaServicio from '@/components/servicios/TarjetaServicio'
 import PreguntasFrecuentes from '@/components/contacto/PreguntasFrecuentes'
+import GaleriaTrabajos from '@/components/servicios/GaleriaTrabajos'
 
 // Los proyectos relacionados salen de la base: se regeneran cada 5 minutos
 export const revalidate = 300
@@ -32,6 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!servicio) return {}
 
   const url = `${SITE_URL}/servicios/${servicio.slug}`
+  const imagen = await getImagenServicio(servicio)
   return {
     title: servicio.metaTitulo,
     description: servicio.metaDescripcion,
@@ -40,7 +43,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: servicio.metaTitulo,
       description: servicio.metaDescripcion,
       url,
-      images: [{ url: servicio.imagen.src.src, alt: servicio.imagen.alt }],
+      images: [{ url: urlAbsolutaImagen(imagen), alt: imagen.alt }],
     },
   }
 }
@@ -54,11 +57,16 @@ export default async function ServicioPage({ params }: Props) {
   if (!servicio) notFound()
 
   const otros = SERVICIOS.filter((otro) => otro.slug !== servicio.slug)
+  const [imagen, fotos, imagenesOtros] = await Promise.all([
+    getImagenServicio(servicio),
+    getFotosServicio(servicio.slug),
+    Promise.all(otros.map(getImagenServicio)),
+  ])
   const [principal, ...secundarios] = servicio.botones
 
   return (
     <main className="min-h-screen bg-white">
-      <JsonLd data={serviceSchema(servicio)} />
+      <JsonLd data={serviceSchema(servicio, urlAbsolutaImagen(imagen))} />
 
       {/* Hero: texto y acciones a la izquierda, foto a la derecha */}
       <section className="px-4 pb-16 pt-10 md:px-8 md:pb-24 md:pt-14">
@@ -86,11 +94,11 @@ export default async function ServicioPage({ params }: Props) {
             </div>
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl bg-slate-100 shadow-xl">
               <Image
-                src={servicio.imagen.src}
-                alt={servicio.imagen.alt}
+                src={imagen.src}
+                alt={imagen.alt}
                 fill
                 priority
-                placeholder="blur"
+                placeholder={typeof imagen.src === 'string' ? 'empty' : 'blur'}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
@@ -111,6 +119,18 @@ export default async function ServicioPage({ params }: Props) {
         </section>
       ))}
 
+      {fotos.length > 0 && (
+        <section className="px-4 py-16 md:px-8 md:py-20">
+          <div className="mx-auto max-w-7xl">
+            <h2 className="mb-8 text-2xl font-extrabold text-taelco-carbon md:text-3xl">Galería de trabajos</h2>
+            <GaleriaTrabajos
+              fotos={fotos.map((foto) => ({ ...foto, alt: foto.alt_text || altPorDefecto(servicio.nombre, foto.city) }))}
+              nombreServicio={servicio.nombre}
+            />
+          </div>
+        </section>
+      )}
+
       {servicio.preguntas && servicio.preguntas.length > 0 && (
         <section className="px-4 py-16 md:px-8 md:py-20">
           <div className="mx-auto max-w-3xl">
@@ -122,7 +142,7 @@ export default async function ServicioPage({ params }: Props) {
         </section>
       )}
 
-      <ProyectosRelacionados filtro={servicio.proyectosRelacionados} titulo="Proyectos relacionados" fondo="bg-slate-50" />
+      <ProyectosRelacionados servicio={servicio.slug} titulo="Proyectos relacionados" fondo="bg-slate-50" />
 
       {/* Cierre en banda carbón con las mismas acciones del inicio */}
       <section className="bg-taelco-carbon px-4 py-16 md:px-8 md:py-20">
@@ -147,9 +167,9 @@ export default async function ServicioPage({ params }: Props) {
         <div className="mx-auto max-w-7xl">
           <h2 className="mb-10 text-3xl font-extrabold text-taelco-carbon md:text-4xl">Otros servicios</h2>
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {otros.map((otro) => (
+            {otros.map((otro, indice) => (
               <li key={otro.slug}>
-                <TarjetaServicio servicio={otro} />
+                <TarjetaServicio servicio={otro} imagen={imagenesOtros[indice]} />
               </li>
             ))}
           </ul>

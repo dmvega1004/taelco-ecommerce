@@ -2,13 +2,17 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
 import type { Servicio } from '@/lib/servicios'
+import type { ImagenServicio } from '@/lib/galeria'
 
 // Tarjeta que enlaza a la página de un servicio (/servicios y "Otros servicios")
+// `imagen`: la portada de la galería si existe; si no, la imagen fija del servicio
 export default function TarjetaServicio({
   servicio,
+  imagen = servicio.imagen,
   nivelTitulo = 'h3',
 }: {
   servicio: Pick<Servicio, 'slug' | 'nombre' | 'resumen' | 'icono' | 'imagen'>
+  imagen?: ImagenServicio
   nivelTitulo?: 'h2' | 'h3'
 }) {
   const { icono: Icono } = servicio
@@ -21,10 +25,10 @@ export default function TarjetaServicio({
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-slate-100">
         <Image
-          src={servicio.imagen.src}
-          alt={servicio.imagen.alt}
+          src={imagen.src}
+          alt={imagen.alt}
           fill
-          placeholder="blur"
+          placeholder={typeof imagen.src === 'string' ? 'empty' : 'blur'}
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />

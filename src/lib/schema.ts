@@ -164,7 +164,10 @@ export function breadcrumbSchema(migas: MigaDePan[]): JsonLdObject {
 }
 
 // Servicio prestado por el negocio en su zona. Sin precios ni calificaciones: el sitio no los publica.
-export function serviceSchema(servicio: { slug: string; nombre: string; metaDescripcion: string }): JsonLdObject {
+export function serviceSchema(
+  servicio: { slug: string; nombre: string; metaDescripcion: string },
+  imagenUrl?: string
+): JsonLdObject {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
@@ -172,6 +175,7 @@ export function serviceSchema(servicio: { slug: string; nombre: string; metaDesc
     description: servicio.metaDescripcion,
     serviceType: servicio.nombre,
     url: `${SITE_URL}/servicios/${servicio.slug}`,
+    image: imagenUrl,
     provider: { '@id': NEGOCIO_ID },
     areaServed: CONTACTO.areaServida.map((name) => ({ '@type': 'City', name })),
   }

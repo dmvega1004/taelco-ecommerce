@@ -4,6 +4,7 @@ import type { Metadata } from 'next'
 import { ArrowLeft } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import ProjectForm from '@/components/admin/ProjectForm'
+import { SERVICIOS_MENU } from '@/lib/servicios'
 import type { Project } from '@/lib/proyectos'
 
 export const dynamic = 'force-dynamic'
@@ -42,7 +43,7 @@ export default async function EditarProyectoPage({ params }: Props) {
         <h1 className="mt-2 text-2xl font-bold text-taelco-carbon">{proyecto.title}</h1>
       </div>
 
-      <ProjectForm project={proyecto} />
+      <ProjectForm project={proyecto} servicios={SERVICIOS_MENU} />
     </div>
   )
 }

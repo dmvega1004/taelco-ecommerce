@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { requireAdminSession } from '@/lib/admin-auth'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { TIPOS_TRABAJO, type Project, type Sector, type WorkType } from '@/lib/proyectos'
+import { esSlugServicio } from '@/lib/servicios'
 import { eliminarImagenesProyecto } from './upload-actions'
 
 type ActionResult = { ok: boolean; error?: string }
@@ -25,6 +26,7 @@ export type ProyectoInput = {
   solution: string | null
   equipment: string | null
   brands: string[]
+  services: string[]
   cover_url: string | null
   before_url: string | null
   gallery_urls: string[]
@@ -38,13 +40,27 @@ function validarProyecto(input: ProyectoInput): string | null {
   if (!input.slug.trim()) return 'El slug es obligatorio.'
   if (!(input.work_type in TIPOS_TRABAJO)) return 'Selecciona un tipo de trabajo válido.'
   if (!input.cover_url) return 'La foto de portada es obligatoria.'
+  if (!Array.isArray(input.services) || !input.services.every(esSlugServicio)) return 'Hay un servicio no válido. Recarga la página e intenta de nuevo.'
   return null
 }
 
-function revalidarProyectos(id?: string) {
+// Panel, portafolio público y las páginas de los servicios afectados (antes y después del cambio),
+// que muestran "Proyectos relacionados", para que se vea sin esperar la revalidación de 5 minutos
+function revalidarProyectos(id?: string, servicios: string[] = [], slugs: (string | null | undefined)[] = []) {
   revalidatePath('/admin')
   revalidatePath('/admin/proyectos')
   if (id) revalidatePath(`/admin/proyectos/${id}`)
+  revalidatePath('/proyectos')
+  revalidatePath('/servicios')
+  for (const servicio of new Set(servicios)) revalidatePath(`/servicios/${servicio}`)
+  for (const slug of new Set(slugs)) if (slug) revalidatePath(`/proyectos/${slug}`)
+}
+
+// Servicios y slug actuales de un proyecto, para revalidar también lo que deja de mostrarlo
+async function datosPrevios(id: string): Promise<Pick<Project, 'services' | 'slug'> | null> {
+  const { data, error } = await getSupabaseAdmin().from('projects').select('services, slug').eq('id', id).maybeSingle<Pick<Project, 'services' | 'slug'>>()
+  if (error) console.error('[Supabase]', 'proyectos actions.datosPrevios', error)
+  return data
 }
 
 export async function crearProyecto(input: ProyectoInput): Promise<CrearResult> {
@@ -62,7 +78,7 @@ export async function crearProyecto(input: ProyectoInput): Promise<CrearResult> 
     return { ok: false, error: ERROR_GENERICO }
   }
 
-  revalidarProyectos()
+  revalidarProyectos(data.id, input.services, [input.slug])
   return { ok: true, id: data.id }
 }
 
@@ -72,6 +88,7 @@ export async function actualizarProyecto(id: string, input: ProyectoInput): Prom
   const errorValidacion = validarProyecto(input)
   if (errorValidacion) return { ok: false, error: errorValidacion }
 
+  const previo = await datosPrevios(id)
   const admin = getSupabaseAdmin()
   const { error } = await admin.from('projects').update(input).eq('id', id)
 
@@ -81,7 +98,7 @@ export async function actualizarProyecto(id: string, input: ProyectoInput): Prom
     return { ok: false, error: ERROR_GENERICO }
   }
 
-  revalidarProyectos(id)
+  revalidarProyectos(id, [...(previo?.services ?? []), ...input.services], [previo?.slug, input.slug])
   return { ok: true }
 }
 
@@ -91,9 +108,9 @@ export async function eliminarProyecto(id: string): Promise<ActionResult> {
   const admin = getSupabaseAdmin()
   const { data: proyecto, error: errorConsulta } = await admin
     .from('projects')
-    .select('cover_url, before_url, gallery_urls')
+    .select('cover_url, before_url, gallery_urls, services, slug')
     .eq('id', id)
-    .maybeSingle<Pick<Project, 'cover_url' | 'before_url' | 'gallery_urls'>>()
+    .maybeSingle<Pick<Project, 'cover_url' | 'before_url' | 'gallery_urls' | 'services' | 'slug'>>()
 
   if (errorConsulta) {
     console.error('[Supabase]', 'proyectos actions.eliminarProyecto select', errorConsulta)
@@ -114,13 +131,14 @@ export async function eliminarProyecto(id: string): Promise<ActionResult> {
     if (urls.length > 0) await eliminarImagenesProyecto(urls)
   }
 
-  revalidarProyectos()
+  revalidarProyectos(undefined, proyecto?.services ?? [], [proyecto?.slug])
   return { ok: true }
 }
 
 export async function alternarActivo(id: string, activo: boolean): Promise<ActionResult> {
   await requireAdminSession()
 
+  const previo = await datosPrevios(id)
   const admin = getSupabaseAdmin()
   const { error } = await admin.from('projects').update({ active: activo }).eq('id', id)
 
@@ -129,7 +147,7 @@ export async function alternarActivo(id: string, activo: boolean): Promise<Actio
     return { ok: false, error: ERROR_GENERICO }
   }
 
-  revalidarProyectos(id)
+  revalidarProyectos(id, previo?.services ?? [], [previo?.slug])
   return { ok: true }
 }
 

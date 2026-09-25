@@ -5,6 +5,7 @@ import { FolderKanban, Pencil, Plus } from 'lucide-react'
 import { getSupabaseAdmin } from '@/lib/supabase-admin'
 import { formatDateOnly } from '@/lib/utils'
 import { TIPOS_TRABAJO, type Project, type WorkType } from '@/lib/proyectos'
+import { SERVICIOS, esSlugServicio } from '@/lib/servicios'
 import Badge from '@/components/admin/Badge'
 import EmptyState from '@/components/admin/EmptyState'
 import Pagination from '@/components/admin/Pagination'
@@ -20,13 +21,13 @@ export const metadata: Metadata = {
 const POR_PAGINA = 25
 
 type Props = {
-  searchParams: Promise<{ tipo?: string; estado?: string; pagina?: string }>
+  searchParams: Promise<{ tipo?: string; estado?: string; servicio?: string; pagina?: string }>
 }
 
 type FilaProyecto = Pick<Project, 'id' | 'title' | 'work_type' | 'city' | 'completed_at' | 'cover_url' | 'featured' | 'active'>
 
 export default async function ProyectosPage({ searchParams }: Props) {
-  const { tipo, estado, pagina: paginaParam } = await searchParams
+  const { tipo, estado, servicio, pagina: paginaParam } = await searchParams
   const pagina = Math.max(1, Number(paginaParam) || 1)
   const desde = (pagina - 1) * POR_PAGINA
   const hasta = desde + POR_PAGINA - 1
@@ -42,6 +43,7 @@ export default async function ProyectosPage({ searchParams }: Props) {
   if (tipo) query = query.eq('work_type', tipo)
   if (estado === 'activo') query = query.eq('active', true)
   if (estado === 'inactivo') query = query.eq('active', false)
+  if (esSlugServicio(servicio)) query = query.contains('services', [servicio])
 
   const { data, count, error } = await query.returns<FilaProyecto[]>()
 
@@ -89,6 +91,19 @@ export default async function ProyectosPage({ searchParams }: Props) {
             <option value="activo">Activos</option>
             <option value="inactivo">Inactivos</option>
           </AutoSubmitSelect>
+          <AutoSubmitSelect
+            name="servicio"
+            aria-label="Servicio"
+            defaultValue={servicio ?? ''}
+            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none transition focus:border-taelco-azul focus:ring-2 focus:ring-taelco-azul/20"
+          >
+            <option value="">Todos los servicios</option>
+            {SERVICIOS.map((s) => (
+              <option key={s.slug} value={s.slug}>
+                {s.nombreCorto}
+              </option>
+            ))}
+          </AutoSubmitSelect>
           <button
             type="submit"
             className="rounded-lg bg-taelco-carbon px-4 py-2 text-sm font-bold text-white transition-colors hover:bg-taelco-carbon-dark"
@@ -96,7 +111,7 @@ export default async function ProyectosPage({ searchParams }: Props) {
             Filtrar
           </button>
         </form>
-        {(tipo || estado) && (
+        {(tipo || estado || servicio) && (
           <Link href="/admin/proyectos" className="inline-flex items-center gap-1.5 text-sm font-semibold text-taelco-azul hover:text-taelco-azul-hover">
             Quitar filtros ×
           </Link>
@@ -163,7 +178,7 @@ export default async function ProyectosPage({ searchParams }: Props) {
             </table>
           </div>
           <div className="px-4">
-            <Pagination total={count ?? 0} pagina={pagina} basePath="/admin/proyectos" params={{ tipo, estado }} />
+            <Pagination total={count ?? 0} pagina={pagina} basePath="/admin/proyectos" params={{ tipo, estado, servicio }} />
           </div>
         </div>
       )}

@@ -97,6 +97,7 @@ DESCRIPCIÓN DEL TRABAJO:
 | La solución | No | Muy recomendable: es lo que demuestra competencia |
 | Equipos instalados | No | Lo que lee el comprador técnico |
 | Marcas | No | Enlaza el proyecto con la página de cada marca |
+| Servicios | No | El proyecto aparece en "Proyectos relacionados" de cada servicio marcado. Puedes marcar varios |
 | Portada | Sí | Sin ella la tarjeta se ve vacía en el portafolio |
 | Antes | No | Cuando existe, es el elemento más persuasivo de la página |
 | Galería | No | Entre 3 y 7 imágenes |
@@ -154,8 +155,26 @@ que tome la foto del resultado **antes de recoger las herramientas**.
 3. Panel → **Proyectos** → **Nuevo proyecto**
 4. Llenar los campos con el contenido generado
 5. Subir las imágenes: portada, antes, galería
-6. Marcar **Activo**. Marcar **Destacado** solo si merece estar en la Home
-7. Guardar
+6. Marcar los **Servicios** a los que corresponde el trabajo
+7. Marcar **Activo**. Marcar **Destacado** solo si merece estar en la Home
+8. Guardar
 
-El proyecto aparece en el sitio público en unos cinco minutos, sin necesidad de
-desplegar nada.
+El proyecto aparece de inmediato en el portafolio y en la página de cada servicio
+marcado, sin necesidad de desplegar nada.
+
+---
+
+## 6. ¿Galería o Proyecto?
+
+| Usa… | Cuando… | Ejemplo |
+|---|---|---|
+| **Galería** (Panel → Galería → Subir fotos) | Tienes fotos rápidas de un equipo o de un trabajo, sin una historia que contar | Tres fotos del tablero de motobombas que se armó esta semana |
+| **Proyecto** (Panel → Proyectos) | El trabajo tiene un antes, un problema y una solución que vale la pena contar | La reconstrucción de un portón que un vehículo golpeó |
+
+- Las fotos de la Galería se muestran en la página del servicio elegido, en la sección
+  "Galería de trabajos". Una foto marcada como **portada** reemplaza la foto principal
+  del servicio en su página y en su tarjeta de /servicios.
+- Una foto de la Galería puede vincularse a un proyecto: en el visor aparece el enlace
+  "Ver el proyecto completo".
+- El mismo aviso vale para ambos: no subas fotos donde se vean placas de vehículos,
+  caras de personas o el nombre del conjunto o la empresa sin autorización.

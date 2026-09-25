@@ -7,6 +7,7 @@ import { Loader2, Save, Trash2, TriangleAlert } from 'lucide-react'
 import { SECTORES, TIPOS_TRABAJO, type Project, type Sector, type WorkType } from '@/lib/proyectos'
 import { generarSlug } from '@/lib/utils'
 import { MARCAS } from '@/lib/marcas'
+import type { ServicioMenu } from '@/lib/servicios'
 import { actualizarProyecto, crearProyecto, eliminarProyecto, type ProyectoInput } from '@/app/(admin)/admin/proyectos/actions'
 import ImageUploader from '@/components/admin/ImageUploader'
 import { eliminarImagenProyecto } from '@/app/(admin)/admin/proyectos/upload-actions'
@@ -25,7 +26,8 @@ function SectionCard({ title, children }: { title: string; children: React.React
   )
 }
 
-export default function ProjectForm({ project }: { project?: Project | null }) {
+// `servicios` llega del servidor (SERVICIOS_MENU) para no cargar en el navegador todo el contenido de servicios.ts
+export default function ProjectForm({ project, servicios }: { project?: Project | null; servicios: ServicioMenu[] }) {
   const router = useRouter()
   const esEdicion = Boolean(project)
 
@@ -42,6 +44,7 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
   const [solution, setSolution] = useState(project?.solution ?? '')
   const [equipment, setEquipment] = useState(project?.equipment ?? '')
   const [brands, setBrands] = useState<string[]>(project?.brands ?? [])
+  const [services, setServices] = useState<string[]>(project?.services ?? [])
   const [coverUrl, setCoverUrl] = useState<string | null>(project?.cover_url ?? null)
   const [beforeUrl, setBeforeUrl] = useState<string | null>(project?.before_url ?? null)
   const [galleryUrls, setGalleryUrls] = useState<string[]>(project?.gallery_urls ?? [])
@@ -69,6 +72,12 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
     setSlugManual(true)
   }
 
+  function toggleServicio(slugServicio: string) {
+    setServices((actuales) =>
+      actuales.includes(slugServicio) ? actuales.filter((s) => s !== slugServicio) : [...actuales, slugServicio]
+    )
+  }
+
   function toggleBrand(slugMarca: string) {
     setBrands((actuales) => (actuales.includes(slugMarca) ? actuales.filter((b) => b !== slugMarca) : [...actuales, slugMarca]))
   }
@@ -90,6 +99,7 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
       solution: solution.trim() || null,
       equipment: equipment.trim() || null,
       brands,
+      services,
       cover_url: coverUrl,
       before_url: beforeUrl,
       gallery_urls: galleryUrls,
@@ -286,6 +296,34 @@ export default function ProjectForm({ project }: { project?: Project | null }) {
           />
           <p className={HELP_CLASSES}>Marcas y referencias. Ej: Motor BFT ARES BT A1000, 2 fotoceldas, 4 m de cremallera.</p>
         </div>
+      </SectionCard>
+
+      <SectionCard title="Servicios">
+        <fieldset>
+          <legend className={HELP_CLASSES + ' mb-3 mt-0'}>
+            El proyecto aparece en &quot;Proyectos relacionados&quot; de cada servicio que marques. Puedes marcar varios.
+          </legend>
+          <div className="flex flex-wrap gap-3">
+            {servicios.map((servicio) => (
+              <label
+                key={servicio.slug}
+                className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-sm font-semibold transition-colors focus-within:ring-2 focus-within:ring-taelco-azul/30 ${
+                  services.includes(servicio.slug)
+                    ? 'border-taelco-azul bg-taelco-azul/10 text-taelco-azul'
+                    : 'border-slate-300 text-slate-600 hover:border-taelco-cian'
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={services.includes(servicio.slug)}
+                  onChange={() => toggleServicio(servicio.slug)}
+                  className="h-4 w-4 rounded border-slate-300 text-taelco-azul focus:ring-taelco-azul/30"
+                />
+                {servicio.nombreCorto}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </SectionCard>
 
       <SectionCard title="Marcas">

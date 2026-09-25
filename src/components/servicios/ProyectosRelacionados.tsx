@@ -1,19 +1,15 @@
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
-import type { FiltroProyectos } from '@/lib/servicios'
 import ProjectCard, { type ProjectCardData } from '@/components/ui/ProjectCard'
 
-// Quita lo que tiene significado en los filtros de PostgREST
-const limpiar = (texto: string) => texto.replace(/[,()*%\\{}"]/g, '')
-
-// Hasta 3 proyectos activos que cumplan el filtro, del más reciente al más antiguo.
-// Si ninguno cumple, la sección no se muestra.
+// Hasta 3 proyectos activos, del más reciente al más antiguo. Con `servicio`, solo los que tienen
+// ese servicio asignado en el panel (projects.services). Si no hay ninguno, la sección no se muestra.
 export default async function ProyectosRelacionados({
-  filtro,
+  servicio,
   titulo,
   fondo = 'bg-white',
 }: {
-  filtro: FiltroProyectos
+  servicio?: string
   titulo: string
   fondo?: string
 }) {
@@ -25,18 +21,11 @@ export default async function ProyectosRelacionados({
     .order('created_at', { ascending: false })
     .limit(3)
 
-  if (filtro.tiposTrabajo?.length) query = query.in('work_type', filtro.tiposTrabajo)
-  if (filtro.sectores?.length) query = query.in('sector', filtro.sectores)
-
-  const alternativas = [
-    ...(filtro.marcas ?? []).map((marca) => `brands.cs.{${limpiar(marca)}}`),
-    ...(filtro.equiposIncluyen ?? []).map((palabra) => `equipment.ilike.*${limpiar(palabra)}*`),
-  ]
-  if (alternativas.length > 0) query = query.or(alternativas.join(','))
+  if (servicio) query = query.contains('services', [servicio])
 
   const { data: proyectos, error } = await query.returns<ProjectCardData[]>()
 
-  if (error) console.error('[Supabase]', `servicios proyectos relacionados "${titulo}"`, error)
+  if (error) console.error('[Supabase]', `servicios proyectos relacionados servicio=${servicio ?? 'todos'}`, error)
   if (!proyectos || proyectos.length === 0) return null
 
   return (

@@ -19,6 +19,7 @@ export type Project = {
   solution: string | null
   equipment: string | null
   brands: string[]
+  services: string[] // slugs de SERVICIOS (migración 14)
   cover_url: string | null
   before_url: string | null
   gallery_urls: string[]

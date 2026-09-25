@@ -9,7 +9,7 @@ import { subirArchivo } from '@/lib/subir-archivo'
 type BaseProps = {
   label: string
   helpText?: string
-  bucket: 'productos' | 'proyectos'
+  bucket: 'productos' | 'proyectos' | 'servicios'
   // Carpeta dentro del bucket (se normaliza a slug): el nombre del producto o el slug del proyecto
   carpeta: string
   required?: boolean

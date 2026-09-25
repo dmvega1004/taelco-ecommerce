@@ -8,6 +8,7 @@ import {
   Boxes,
   FileText,
   FolderKanban,
+  Images,
   Inbox,
   LayoutDashboard,
   LogOut,
@@ -24,6 +25,7 @@ const NAV = [
   { href: '/admin/cotizaciones', label: 'Cotizaciones', icon: FileText, exact: false },
   { href: '/admin/mensajes', label: 'Mensajes', icon: Inbox, exact: false },
   { href: '/admin/proyectos', label: 'Proyectos', icon: FolderKanban, exact: false },
+  { href: '/admin/galeria', label: 'Galería', icon: Images, exact: false },
   { href: '/admin/productos', label: 'Productos', icon: Boxes, exact: false },
   { href: '/admin/suscriptores', label: 'Suscriptores', icon: Users, exact: false },
 ]

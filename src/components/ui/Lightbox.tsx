@@ -1,9 +1,11 @@
 'use client'
 
 import { useCallback, useEffect } from 'react'
+import Link from 'next/link'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 
-export type FotoVisor = { src: string; alt: string }
+// descripcion y enlace son opcionales: se muestran bajo la foto (p. ej. "Ver el proyecto completo")
+export type FotoVisor = { src: string; alt: string; descripcion?: string; enlace?: { href: string; texto: string } }
 
 type LightboxProps = {
   fotos: FotoVisor[]
@@ -66,13 +68,33 @@ export default function Lightbox({ fotos, indice, onCambiarIndice, onCerrar, eti
         </button>
       )}
 
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={foto.src}
-        alt={foto.alt}
-        onClick={(evento) => evento.stopPropagation()}
-        className="max-h-full max-w-full object-contain"
-      />
+      {foto.descripcion || foto.enlace ? (
+        <figure onClick={(evento) => evento.stopPropagation()} className="flex max-h-full max-w-full flex-col items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={foto.src} alt={foto.alt} className="max-h-[calc(100vh-9rem)] max-w-full object-contain" />
+          <figcaption className="max-w-2xl px-12 text-center text-sm text-slate-200">
+            {foto.descripcion}
+            {foto.enlace && (
+              <Link
+                href={foto.enlace.href}
+                className="mt-2 block font-bold text-taelco-cian hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-taelco-cian"
+              >
+                {foto.enlace.texto} →
+              </Link>
+            )}
+          </figcaption>
+        </figure>
+      ) : (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={foto.src}
+            alt={foto.alt}
+            onClick={(evento) => evento.stopPropagation()}
+            className="max-h-full max-w-full object-contain"
+          />
+        </>
+      )}
 
       {total > 1 && (
         <button

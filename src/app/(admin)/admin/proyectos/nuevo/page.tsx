@@ -2,6 +2,7 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 import { ArrowLeft } from 'lucide-react'
 import ProjectForm from '@/components/admin/ProjectForm'
+import { SERVICIOS_MENU } from '@/lib/servicios'
 
 export const metadata: Metadata = {
   title: 'Nuevo proyecto | Panel TAELCO',
@@ -18,7 +19,7 @@ export default function NuevoProyectoPage() {
         <h1 className="mt-2 text-2xl font-bold text-taelco-carbon">Nuevo proyecto</h1>
       </div>
 
-      <ProjectForm />
+      <ProjectForm servicios={SERVICIOS_MENU} />
     </div>
   )
 }

@@ -2,7 +2,7 @@
 // antes de subir y la Server Action crearUrlSubida para validar de verdad. El límite final lo
 // ponen los propios buckets (migración 13), porque el archivo viaja directo del navegador a Storage.
 
-export type BucketArchivos = 'productos' | 'proyectos' | 'documentos'
+export type BucketArchivos = 'productos' | 'proyectos' | 'servicios' | 'documentos'
 
 const MB = 1024 * 1024
 
@@ -19,6 +19,7 @@ export const REGLAS_BUCKET: Record<
 > = {
   productos: IMAGENES,
   proyectos: IMAGENES,
+  servicios: IMAGENES,
   documentos: {
     tipos: { 'application/pdf': 'pdf' },
     tamanoMaximo: 20 * MB,

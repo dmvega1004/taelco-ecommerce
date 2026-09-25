@@ -6,6 +6,7 @@ import { CONTACTO, enLetras } from '@/lib/contacto'
 import { SERVICIOS } from '@/lib/servicios'
 import { SITE_URL } from '@/lib/site'
 import { serviceListSchema } from '@/lib/schema'
+import { getImagenServicio } from '@/lib/galeria'
 import JsonLd from '@/components/seo/JsonLd'
 import BotonServicio from '@/components/servicios/BotonServicio'
 import ContratoMantenimiento from '@/components/servicios/ContratoMantenimiento'
@@ -96,7 +97,9 @@ const PREGUNTAS: PreguntaFrecuente[] = [
   PREGUNTA_FORMAS_PAGO,
 ]
 
-export default function ServiciosPage() {
+export default async function ServiciosPage() {
+  const imagenes = await Promise.all(SERVICIOS.map(getImagenServicio))
+
   return (
     <main className="min-h-screen bg-white">
       <JsonLd data={serviceListSchema(SERVICIOS)} />
@@ -155,9 +158,9 @@ export default function ServiciosPage() {
             Nuestros servicios
           </h2>
           <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICIOS.map((servicio) => (
+            {SERVICIOS.map((servicio, indice) => (
               <li key={servicio.slug}>
-                <TarjetaServicio servicio={servicio} />
+                <TarjetaServicio servicio={servicio} imagen={imagenes[indice]} />
               </li>
             ))}
           </ul>
@@ -216,7 +219,7 @@ export default function ServiciosPage() {
       <VisitaTecnica />
 
       {/* 7. PROYECTOS RECIENTES */}
-      <ProyectosRelacionados filtro={{}} titulo="Proyectos recientes" fondo="bg-slate-50" />
+      <ProyectosRelacionados titulo="Proyectos recientes" fondo="bg-slate-50" />
 
       {/* 8. PREGUNTAS FRECUENTES */}
       <section className="px-4 py-20 md:px-8 md:py-24">

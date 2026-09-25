@@ -7,7 +7,6 @@ import type { LucideIcon } from 'lucide-react'
 import { Droplets, Fingerprint, Hammer, Settings, ShieldCheck, Wrench } from 'lucide-react'
 import { CONTACTO } from '@/lib/contacto'
 import { MARCAS } from '@/lib/marcas'
-import type { Sector, WorkType } from '@/lib/proyectos'
 
 import fotoPortonBatiente from '../../public/servicios/porton-batiente-automatizado.jpg'
 import fotoPortonesEdificio from '../../public/servicios/portones-edificio-parqueadero.jpg'
@@ -55,15 +54,6 @@ export type SeccionServicio =
   | { tipo: 'marcas'; titulo: string; enlace: { href: string; texto: string } }
   | { tipo: 'galeria'; titulo: string; fotos: FotoServicio[] }
 
-// Proyectos del portafolio que se muestran como relacionados. Un proyecto cumple si coincide
-// con los tipos y sectores indicados, o con alguna marca o palabra clave de sus equipos.
-export type FiltroProyectos = {
-  tiposTrabajo?: WorkType[]
-  sectores?: Sector[]
-  marcas?: string[] // slugs de MARCAS, como en projects.brands
-  equiposIncluyen?: string[] // palabras buscadas en projects.equipment
-}
-
 // Preparado para publicar más adelante planes o precios de mantenimiento; hoy ningún servicio
 // los define y las páginas no los muestran.
 export type PlanServicio = {
@@ -89,7 +79,6 @@ export type Servicio = {
   botones: BotonServicio[] // el primero es la acción principal (hero y cierre)
   mensajeWhatsapp: string
   origen: string // prefijo de data-origen para el evento whatsapp_click
-  proyectosRelacionados: FiltroProyectos
   planes?: PlanServicio[]
 }
 
@@ -165,7 +154,6 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero solicitar mantenimiento preventivo para mi portón.',
     origen: 'servicio_mantenimiento_preventivo',
-    proyectosRelacionados: { tiposTrabajo: ['mantenimiento'] },
   },
   {
     slug: 'reparacion-de-portones',
@@ -235,7 +223,6 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, mi portón tiene una falla y necesito una reparación.',
     origen: 'servicio_reparacion_de_portones',
-    proyectosRelacionados: { tiposTrabajo: ['reparacion'] },
   },
   {
     slug: 'instalacion-de-portones-automaticos',
@@ -297,7 +284,6 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar la instalación de un motor para mi portón.',
     origen: 'servicio_instalacion_de_portones_automaticos',
-    proyectosRelacionados: { tiposTrabajo: ['instalacion', 'adecuacion'] },
   },
   {
     slug: 'fabricacion-de-portones',
@@ -370,7 +356,6 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar la fabricación de un portón a la medida.',
     origen: 'servicio_fabricacion_de_portones',
-    proyectosRelacionados: { tiposTrabajo: ['fabricacion'] },
   },
   {
     slug: 'control-de-acceso',
@@ -416,10 +401,6 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar un sistema de control de acceso.',
     origen: 'servicio_control_de_acceso',
-    proyectosRelacionados: {
-      marcas: ['zkteco'],
-      equiposIncluyen: ['control de acceso', 'biométric', 'biometr', 'cámara', 'camara'],
-    },
   },
   {
     slug: 'motobombas-y-tableros-electricos',
@@ -522,9 +503,16 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero solicitar mantenimiento para mis motobombas.',
     origen: 'servicio_motobombas_y_tableros_electricos',
-    proyectosRelacionados: { tiposTrabajo: ['mantenimiento'], sectores: ['industria', 'comercio', 'institucion'] },
   },
 ]
+
+export const SLUGS_SERVICIOS = SERVICIOS.map((servicio) => servicio.slug)
+
+// Los slugs de servicio se guardan en projects.services y service_photos.service_slug; la base
+// no los restringe, así que se validan aquí antes de escribir
+export function esSlugServicio(slug: unknown): slug is string {
+  return typeof slug === 'string' && SLUGS_SERVICIOS.includes(slug)
+}
 
 export function getServicio(slug: string): Servicio | undefined {
   return SERVICIOS.find((servicio) => servicio.slug === slug)
