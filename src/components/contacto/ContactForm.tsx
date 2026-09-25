@@ -67,16 +67,25 @@ export default function ContactForm() {
   const honeypotRef = useRef<HTMLInputElement>(null)
   const marcaTiempo = useFormTimestamp()
 
-  // Las tarjetas de la página piden un asunto: se preselecciona si es una opción válida
+  // Las tarjetas de la página piden un asunto, y otras páginas lo envían en la URL
+  // (/contacto?asunto=...#formulario): se preselecciona si es una opción válida
   useEffect(() => {
-    const alPedirAsunto = (e: Event) => {
-      const asunto = (e as CustomEvent<string>).detail
-      if (!(ASUNTOS as readonly string[]).includes(asunto)) return
+    const preseleccionar = (asunto: string | null) => {
+      if (!asunto || !(ASUNTOS as readonly string[]).includes(asunto)) return
       setDatos((previos) => ({ ...previos, asunto }))
       setErrores((previos) => ({ ...previos, asunto: undefined }))
     }
+    const alPedirAsunto = (e: Event) => preseleccionar((e as CustomEvent<string>).detail)
+
+    // La página es estática: el parámetro se lee en el navegador, después de hidratar
+    const desdeUrl = new URLSearchParams(window.location.search).get('asunto')
+    const temporizador = window.setTimeout(() => preseleccionar(desdeUrl), 0)
+
     window.addEventListener(EVENTO_ASUNTO_CONTACTO, alPedirAsunto)
-    return () => window.removeEventListener(EVENTO_ASUNTO_CONTACTO, alPedirAsunto)
+    return () => {
+      window.clearTimeout(temporizador)
+      window.removeEventListener(EVENTO_ASUNTO_CONTACTO, alPedirAsunto)
+    }
   }, [])
 
   const actualizar = (campo: keyof ContactFormData) => (

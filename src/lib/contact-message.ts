@@ -3,6 +3,7 @@
 
 export const ASUNTOS = [
   'Cotización de proyecto',
+  'Contrato de mantenimiento',
   'Consulta sobre un producto',
   'Soporte técnico',
   'Garantías',

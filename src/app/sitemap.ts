@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase'
 import { CATEGORIAS } from '@/lib/categorias'
 import { MARCAS } from '@/lib/marcas'
 import { SITE_URL } from '@/lib/site'
+import { SERVICIOS } from '@/lib/servicios'
 
 // Sin esto el sitemap se congela en el build y los productos nuevos no aparecen
 export const revalidate = 300
@@ -23,6 +24,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: ruta === '/' ? 1 : 0.8,
     })
   )
+
+  // /servicios ya está en las rutas estáticas; aquí van las seis páginas de servicio
+  const rutasServicio: MetadataRoute.Sitemap = SERVICIOS.map((servicio) => ({
+    url: `${SITE_URL}/servicios/${servicio.slug}`,
+    changeFrequency: 'monthly',
+    priority: 0.7,
+  }))
 
   const rutasMarca: MetadataRoute.Sitemap = MARCAS.map((marca) => ({
     url: `${SITE_URL}/marcas/${marca.slug}`,
@@ -79,5 +87,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }))
 
-  return [...rutasEstaticas, ...rutasMarca, ...rutasLegales, ...rutasCategoria, ...rutasProducto, ...rutasProyecto]
+  return [...rutasEstaticas, ...rutasServicio, ...rutasMarca, ...rutasLegales, ...rutasCategoria, ...rutasProducto, ...rutasProyecto]
 }

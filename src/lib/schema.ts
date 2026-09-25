@@ -162,3 +162,30 @@ export function breadcrumbSchema(migas: MigaDePan[]): JsonLdObject {
     })),
   }
 }
+
+// Servicio prestado por el negocio en su zona. Sin precios ni calificaciones: el sitio no los publica.
+export function serviceSchema(servicio: { slug: string; nombre: string; metaDescripcion: string }): JsonLdObject {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    name: servicio.nombre,
+    description: servicio.metaDescripcion,
+    serviceType: servicio.nombre,
+    url: `${SITE_URL}/servicios/${servicio.slug}`,
+    provider: { '@id': NEGOCIO_ID },
+    areaServed: CONTACTO.areaServida.map((name) => ({ '@type': 'City', name })),
+  }
+}
+
+export function serviceListSchema(servicios: { slug: string; nombre: string }[]): JsonLdObject {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: servicios.map((servicio, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: servicio.nombre,
+      url: `${SITE_URL}/servicios/${servicio.slug}`,
+    })),
+  }
+}

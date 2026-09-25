@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
-import { whatsappUrl } from '@/lib/contacto'
+import { CONTACTO, whatsappUrl } from '@/lib/contacto'
 import { SITE_URL } from '@/lib/site'
 import LegalPage from '@/components/legal/LegalPage'
 
@@ -20,6 +20,16 @@ export default function GarantiasPage() {
           Todos los productos que vendemos cuentan con garantía directa del fabricante contra defectos de fabricación.
           TAELCO actúa como distribuidor autorizado y gestiona la garantía ante la marca en tu nombre, así que no
           tienes que hacer ningún trámite adicional: nos escribes y nosotros coordinamos todo.
+        </p>
+      </section>
+
+      <section>
+        <h2 className="mb-3 text-xl font-bold text-taelco-carbon">Garantía de la mano de obra</h2>
+        <p className="leading-relaxed text-slate-600">
+          Las instalaciones y reparaciones que realiza TAELCO tienen garantía de{' '}
+          <strong className="text-slate-800">{CONTACTO.garantiaManoObraMeses} meses sobre la mano de obra</strong>. Es
+          independiente de la garantía de fábrica: la de fábrica cubre los defectos del equipo y la de mano de obra cubre
+          el trabajo que hicimos. Un equipo nuevo instalado por nosotros tiene las dos.
         </p>
       </section>
 

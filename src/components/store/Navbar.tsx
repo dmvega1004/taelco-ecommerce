@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { ShoppingCart, Search, Menu, Phone, ChevronDown } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { useCartStore } from "@/lib/store"; // Importamos el cerebro
 import { CATEGORIAS, type CategoriaDef } from "@/lib/categorias";
@@ -11,6 +11,7 @@ import SearchBar from "./SearchBar";
 import MobileMenu from "./MobileMenu";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 import { CONTACTO, whatsappUrl } from "@/lib/contacto";
+import type { ServicioMenu } from "@/lib/servicios";
 
 const DROPDOWN_CLOSE_DELAY_MS = 200;
 
@@ -98,7 +99,108 @@ function CategoriaNavItem({ categoria }: { categoria: CategoriaDef }) {
   );
 }
 
-export default function Navbar() {
+// Menú de servicios: botón que despliega el panel (aria-expanded), se abre también al pasar el
+// mouse, y se cierra con Escape (devolviendo el foco al botón), al hacer clic fuera o al salir con Tab.
+function ServiciosNavItem({ servicios }: { servicios: ServicioMenu[] }) {
+  const [isOpen, setIsOpen] = useState(false);
+  const contenedorRef = useRef<HTMLDivElement>(null);
+  const botonRef = useRef<HTMLButtonElement>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Si el panel se abrió al pasar el mouse, el clic siguiente no debe cerrarlo
+  const abiertoPorHoverRef = useRef(false);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function alPresionarTecla(evento: KeyboardEvent) {
+      if (evento.key === "Escape") {
+        setIsOpen(false);
+        botonRef.current?.focus();
+      }
+    }
+    function alHacerClicFuera(evento: PointerEvent) {
+      if (!contenedorRef.current?.contains(evento.target as Node)) setIsOpen(false);
+    }
+
+    document.addEventListener("keydown", alPresionarTecla);
+    document.addEventListener("pointerdown", alHacerClicFuera);
+    return () => {
+      document.removeEventListener("keydown", alPresionarTecla);
+      document.removeEventListener("pointerdown", alHacerClicFuera);
+    };
+  }, [isOpen]);
+
+  const abrirPorHover = () => {
+    if (closeTimeoutRef.current) clearTimeout(closeTimeoutRef.current);
+    if (!isOpen) abiertoPorHoverRef.current = true;
+    setIsOpen(true);
+  };
+  const cerrarConTolerancia = () => {
+    closeTimeoutRef.current = setTimeout(() => {
+      abiertoPorHoverRef.current = false;
+      setIsOpen(false);
+    }, DROPDOWN_CLOSE_DELAY_MS);
+  };
+  const alternar = () => {
+    if (abiertoPorHoverRef.current) {
+      abiertoPorHoverRef.current = false;
+      return;
+    }
+    setIsOpen((abierto) => !abierto);
+  };
+  const cerrarPorFoco = (e: React.FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setIsOpen(false);
+  };
+
+  return (
+    <div ref={contenedorRef} className="relative" onMouseEnter={abrirPorHover} onMouseLeave={cerrarConTolerancia} onBlur={cerrarPorFoco}>
+      <button
+        ref={botonRef}
+        type="button"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        onClick={alternar}
+        className="flex items-center gap-1 font-bold hover:text-blue-600 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-taelco-cian rounded"
+      >
+        SERVICIOS
+        <ChevronDown size={14} aria-hidden="true" className={`transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`} />
+      </button>
+
+      <div
+        id={panelId}
+        hidden={!isOpen}
+        className="absolute right-0 top-full w-80 pt-3"
+      >
+        <div className="bg-white rounded-xl shadow-xl border border-slate-100 p-4">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 px-2">Servicios</p>
+          <ul className="flex flex-col">
+            {servicios.map((servicio) => (
+              <li key={servicio.slug}>
+                <Link
+                  href={`/servicios/${servicio.slug}`}
+                  onClick={() => setIsOpen(false)}
+                  className="block px-2 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-taelco-cian/10 hover:text-taelco-azul focus-visible:bg-taelco-cian/10 focus-visible:outline-none transition-colors"
+                >
+                  {servicio.nombreCorto}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/servicios"
+            onClick={() => setIsOpen(false)}
+            className="block mt-1 px-2 pt-3 border-t border-slate-100 text-sm font-bold text-taelco-azul hover:text-taelco-cian-dark transition-colors"
+          >
+            Ver todos los servicios →
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Navbar({ servicios }: { servicios: ServicioMenu[] }) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
@@ -187,7 +289,7 @@ export default function Navbar() {
             <CategoriaNavItem key={categoria.slug} categoria={categoria} />
           ))}
           <Link href="/tienda" className="hover:text-blue-600 transition-colors">TIENDA</Link>
-          <Link href="/servicios" className="hover:text-blue-600 transition-colors">SERVICIO TÉCNICO</Link>
+          <ServiciosNavItem servicios={servicios} />
         </nav>
 
         {/* Íconos de la Derecha (Carrito, Usuario, Buscador) */}
@@ -225,7 +327,7 @@ export default function Navbar() {
       <SearchBar isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
 
       {/* Menú a pantalla completa para celulares */}
-      {isMobileMenuOpen && <MobileMenu onClose={() => setIsMobileMenuOpen(false)} />}
+      {isMobileMenuOpen && <MobileMenu servicios={servicios} onClose={() => setIsMobileMenuOpen(false)} />}
     </header>
   );
 }

@@ -27,6 +27,13 @@ export const CONTACTO = {
   // Valor en COP de la visita técnica en el área servida; se descuenta si se acepta la cotización
   visitaTecnicaValor: 80000,
   tiempoRespuesta: '24 horas hábiles',
+  // Garantía de TAELCO sobre la mano de obra de instalaciones y reparaciones (aparte de la de fábrica)
+  garantiaManoObraMeses: 3,
+  // Condiciones del contrato de mantenimiento para conjuntos y empresas
+  contratoMantenimiento: {
+    visitasEmergenciaIncluidas: 2, // sin costo de mano de obra durante la vigencia del contrato
+    horasHabilesRespuesta: 12, // plazo máximo para que el técnico llegue al sitio desde el reporte
+  },
   formasPago: ['Transferencia bancaria', 'Efectivo'],
   // Enlace "Solicitar opiniones" del perfil de Google; vacío oculta la sección de reseñas
   resenasUrl: 'https://g.page/r/CTURFIYP7ig4EBM/review',
@@ -71,4 +78,11 @@ export function horarioLegible(): string[] {
     const texto = dias.length === 1 ? primero.plural : `${primero.singular} a ${ultimo.singular}`
     return `${texto.charAt(0).toUpperCase()}${texto.slice(1)} de ${horaLegible(abre)} a ${horaLegible(cierra)}`
   })
+}
+
+const NUMEROS_EN_LETRAS = ['cero', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce']
+
+// 2 → "dos" (femenino: "una visita"). Fuera de 0–12 devuelve la cifra.
+export function enLetras(numero: number): string {
+  return NUMEROS_EN_LETRAS[numero] ?? String(numero)
 }

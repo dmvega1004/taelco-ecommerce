@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { Compass, House, Store } from 'lucide-react'
 import Navbar from '@/components/store/Navbar'
+import { SERVICIOS_MENU } from '@/lib/servicios'
 import Footer from '@/components/store/Footer'
 
 // Vive fuera del layout de (storefront), por eso arma su propio marco con Navbar y Footer
 export default function NotFound() {
   return (
     <div className="min-h-screen flex flex-col bg-slate-50">
-      <Navbar />
+      <Navbar servicios={SERVICIOS_MENU} />
 
       <main className="flex-grow flex items-center justify-center px-4 py-20">
         <div className="max-w-xl w-full text-center">

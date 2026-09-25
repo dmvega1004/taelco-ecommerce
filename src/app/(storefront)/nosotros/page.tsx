@@ -339,7 +339,7 @@ export default function NosotrosPage() {
       {/* ========================================= */}
       {/* 9. TECNOLOGÍA PROPIA — banda compacta      */}
       {/* ========================================= */}
-      <section className="bg-taelco-cian/10 px-4 py-14 md:px-8">
+      <section id="tecnologia" className="scroll-mt-24 bg-taelco-cian/10 px-4 py-14 md:px-8">
         <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 lg:flex-row lg:items-center">
           <div className="max-w-3xl">
             <span className={EYEBROW_CIAN}>Tecnología propia</span>

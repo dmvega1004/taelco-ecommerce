@@ -19,7 +19,7 @@ import type { Product } from '@/types/product'
 export const metadata: Metadata = {
   title: 'TAELCO | Motorización, Control de Acceso y Seguridad Electrónica en Bucaramanga',
   description:
-    'Distribuidor e instalador de motores, torniquetes, barreras vehiculares y control de acceso biométrico. Envíos a toda Colombia; instalación y mantenimiento con ingenieros propios en Bucaramanga y su área metropolitana.',
+    'Distribuidor e instalador de motores, torniquetes, barreras vehiculares y control de acceso biométrico. Envíos a toda Colombia; instalación y mantenimiento con técnicos propios coordinados por un ingeniero titulado en Bucaramanga y su área metropolitana.',
 }
 
 const CTA_WHATSAPP_URL = whatsappUrl(

@@ -19,18 +19,22 @@ import {
 } from 'lucide-react'
 import { CONTACTO, horarioLegible, whatsappUrl } from '@/lib/contacto'
 import { SITE_URL } from '@/lib/site'
-import { formatCOP } from '@/lib/utils'
 import ContactForm from '@/components/contacto/ContactForm'
 import BotonAsunto, { ID_FORMULARIO_CONTACTO } from '@/components/contacto/BotonAsunto'
 import MapaCobertura from '@/components/contacto/MapaCobertura'
 import PreguntasFrecuentes, { type PreguntaFrecuente } from '@/components/contacto/PreguntasFrecuentes'
+import VisitaTecnica from '@/components/contacto/VisitaTecnica'
+import {
+  PREGUNTA_EMERGENCIAS,
+  PREGUNTA_FORMAS_PAGO,
+  PREGUNTA_FRECUENCIA_MANTENIMIENTO,
+  PREGUNTA_VISITA_TECNICA,
+} from '@/components/contacto/preguntas-compartidas'
 import { FacebookIcon, InstagramIcon } from '@/components/icons/SocialIcons'
 
 const listaEs = new Intl.ListFormat('es', { style: 'long', type: 'conjunction' })
 
 const MUNICIPIOS = listaEs.format(CONTACTO.areaServida)
-const VISITA_VALOR = formatCOP(CONTACTO.visitaTecnicaValor)
-const FORMAS_PAGO = listaEs.format(CONTACTO.formasPago.map((forma, i) => (i === 0 ? forma : forma.toLowerCase())))
 
 export const metadata: Metadata = {
   title: 'Contacto | TAELCO',
@@ -38,8 +42,6 @@ export const metadata: Metadata = {
   alternates: { canonical: `${SITE_URL}/contacto` },
 }
 
-const EYEBROW_AZUL =
-  'inline-block bg-taelco-azul/10 text-taelco-azul text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4'
 const EYEBROW_CIAN =
   'inline-block bg-taelco-cian/15 text-taelco-cian-dark text-xs font-bold uppercase tracking-wider px-3 py-1.5 rounded-full mb-4'
 
@@ -71,24 +73,8 @@ const NIVELES_COBERTURA = [
 ]
 
 const PREGUNTAS: PreguntaFrecuente[] = [
-  {
-    pregunta: '¿Atienden emergencias?',
-    respuesta: (
-      <p>
-        Sí. Cuando un portón o una puerta automática deja de funcionar, atendemos el mismo día según la disponibilidad
-        del equipo técnico y el tipo de emergencia. Lo más rápido es escribirnos por WhatsApp.
-      </p>
-    ),
-  },
-  {
-    pregunta: '¿Cuánto cuesta la visita técnica?',
-    respuesta: (
-      <p>
-        En el área metropolitana de {CONTACTO.municipio} ({MUNICIPIOS}) cuesta {VISITA_VALOR}. Si aceptas la
-        cotización, ese valor se descuenta del total del trabajo.
-      </p>
-    ),
-  },
+  PREGUNTA_EMERGENCIAS,
+  PREGUNTA_VISITA_TECNICA,
   {
     pregunta: '¿Trabajan fuera del área metropolitana?',
     respuesta: (
@@ -98,19 +84,8 @@ const PREGUNTAS: PreguntaFrecuente[] = [
       </p>
     ),
   },
-  {
-    pregunta: '¿Cada cuánto se debe hacer mantenimiento?',
-    respuesta: (
-      <p>
-        Recomendamos cada tres meses. Si el equipo tiene uso intenso, como un portón de conjunto con alto tráfico, puede
-        ser mensual; si el uso es bajo, cada seis meses. La frecuencia se define en el contrato de mantenimiento.
-      </p>
-    ),
-  },
-  {
-    pregunta: '¿Qué formas de pago aceptan?',
-    respuesta: <p>{FORMAS_PAGO}.</p>,
-  },
+  PREGUNTA_FRECUENCIA_MANTENIMIENTO,
+  PREGUNTA_FORMAS_PAGO,
   {
     pregunta: '¿Venden equipos a otros técnicos?',
     respuesta: (
@@ -375,36 +350,7 @@ export default function ContactoPage() {
         </div>
       </section>
 
-      {/* ========================================= */}
-      {/* 4. VISITA TÉCNICA — texto izq. / valor der. */}
-      {/* ========================================= */}
-      <section className="bg-white py-20 md:py-24 px-4 md:px-8">
-        <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className={EYEBROW_AZUL}>Visita técnica</span>
-            <h2 className="text-3xl md:text-4xl font-extrabold text-taelco-carbon leading-tight mb-6">
-              Diagnóstico en sitio, <span className="text-taelco-azul">sin costo si contratas el trabajo</span>
-            </h2>
-            <div className="flex flex-col gap-5 text-slate-600 text-lg leading-relaxed">
-              <p>
-                En {MUNICIPIOS} la visita técnica tiene un valor de{' '}
-                <strong className="text-taelco-carbon">{VISITA_VALOR}</strong>. Si aceptas la cotización, ese valor se
-                descuenta del total del trabajo.
-              </p>
-              <p>
-                En la visita revisamos el equipo o el espacio, identificamos la falla o la solución más adecuada, y te
-                entregamos la cotización.
-              </p>
-            </div>
-          </div>
-
-          <div className="rounded-2xl bg-taelco-carbon p-10 text-center text-white">
-            <p className="text-xs font-bold uppercase tracking-wider text-taelco-cian mb-3">Visita técnica</p>
-            <p className="text-5xl md:text-6xl font-black text-white mb-4">{VISITA_VALOR}</p>
-            <p className="text-slate-300 leading-relaxed">Se descuenta del total si aceptas la cotización.</p>
-          </div>
-        </div>
-      </section>
+      <VisitaTecnica />
 
       {/* ========================================= */}
       {/* 5. COBERTURA — mapa izq. / niveles der.    */}

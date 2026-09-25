@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { ChevronDown, MessageCircle, Phone, X } from 'lucide-react'
-import { CATEGORIAS, type CategoriaDef } from '@/lib/categorias'
+import { CATEGORIAS } from '@/lib/categorias'
+import type { ServicioMenu } from '@/lib/servicios'
 import { CONTACTO, whatsappUrl } from '@/lib/contacto'
 
 const LA_EMPRESA = [
@@ -17,27 +18,27 @@ const LA_EMPRESA = [
 const ITEM_CLASSES = 'flex min-h-[48px] w-full items-center py-3 text-lg font-semibold text-slate-800'
 const FOCUSABLE_SELECTOR = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'
 
-function CategoriaAccordionItem({
-  categoria,
+type EnlaceMenu = { href: string; label: string }
+
+// Grupo desplegable del menú: una categoría con sus subcategorías o los servicios
+function AccordionItem({
+  id,
+  etiqueta,
+  enlaces,
+  verTodo,
   isOpen,
   onToggle,
   onNavigate,
 }: {
-  categoria: CategoriaDef
+  id: string
+  etiqueta: string
+  enlaces: EnlaceMenu[]
+  verTodo: EnlaceMenu
   isOpen: boolean
   onToggle: () => void
   onNavigate: () => void
 }) {
-  const tieneSubcategorias = categoria.subcategorias.length > 0
-  const panelId = `mobile-submenu-${categoria.slug}`
-
-  if (!tieneSubcategorias) {
-    return (
-      <Link href={`/categoria/${categoria.slug}`} onClick={onNavigate} className={ITEM_CLASSES}>
-        {categoria.nombre.toUpperCase()}
-      </Link>
-    )
-  }
+  const panelId = `mobile-submenu-${id}`
 
   return (
     <div>
@@ -48,7 +49,7 @@ function CategoriaAccordionItem({
         aria-controls={panelId}
         className={`${ITEM_CLASSES} justify-between text-left`}
       >
-        {categoria.nombre.toUpperCase()}
+        {etiqueta}
         <ChevronDown size={20} className={`flex-shrink-0 text-slate-400 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`} />
       </button>
 
@@ -56,25 +57,25 @@ function CategoriaAccordionItem({
         id={panelId}
         className={`grid overflow-hidden transition-all duration-300 ease-in-out ${isOpen ? 'grid-rows-[1fr] pb-2 opacity-100' : 'grid-rows-[0fr] opacity-0'}`}
       >
-        <ul className="flex min-h-0 flex-col gap-1 border-l-2 border-slate-200 pl-4">
-          {categoria.subcategorias.map((sub) => (
-            <li key={sub.slug}>
+        <ul className="flex min-h-0 flex-col gap-1 border-l-2 border-slate-200 pl-4" hidden={!isOpen}>
+          {enlaces.map((enlace) => (
+            <li key={enlace.href}>
               <Link
-                href={`/categoria/${categoria.slug}/${sub.slug}`}
+                href={enlace.href}
                 onClick={onNavigate}
                 className="block py-2 text-sm font-medium text-slate-500 transition-colors hover:text-taelco-azul"
               >
-                {sub.nombre}
+                {enlace.label}
               </Link>
             </li>
           ))}
           <li>
             <Link
-              href={`/categoria/${categoria.slug}`}
+              href={verTodo.href}
               onClick={onNavigate}
               className="block py-2 text-sm font-bold text-taelco-azul transition-colors hover:text-taelco-azul-hover"
             >
-              Ver toda la línea →
+              {verTodo.label}
             </Link>
           </li>
         </ul>
@@ -83,7 +84,7 @@ function CategoriaAccordionItem({
   )
 }
 
-export default function MobileMenu({ onClose }: { onClose: () => void }) {
+export default function MobileMenu({ servicios, onClose }: { servicios: ServicioMenu[]; onClose: () => void }) {
   const [acordeonAbierto, setAcordeonAbierto] = useState<string | null>(null)
   const panelRef = useRef<HTMLDivElement>(null)
   const closeButtonRef = useRef<HTMLButtonElement>(null)
@@ -151,21 +152,36 @@ export default function MobileMenu({ onClose }: { onClose: () => void }) {
       {/* Contenido desplazable */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-2">
         <nav className="flex flex-col divide-y divide-slate-100">
-          {CATEGORIAS.map((categoria) => (
-            <CategoriaAccordionItem
-              key={categoria.slug}
-              categoria={categoria}
-              isOpen={acordeonAbierto === categoria.slug}
-              onToggle={() => toggleAcordeon(categoria.slug)}
-              onNavigate={onClose}
-            />
-          ))}
+          {CATEGORIAS.map((categoria) =>
+            categoria.subcategorias.length > 0 ? (
+              <AccordionItem
+                key={categoria.slug}
+                id={categoria.slug}
+                etiqueta={categoria.nombre.toUpperCase()}
+                enlaces={categoria.subcategorias.map((sub) => ({ href: `/categoria/${categoria.slug}/${sub.slug}`, label: sub.nombre }))}
+                verTodo={{ href: `/categoria/${categoria.slug}`, label: 'Ver toda la línea →' }}
+                isOpen={acordeonAbierto === categoria.slug}
+                onToggle={() => toggleAcordeon(categoria.slug)}
+                onNavigate={onClose}
+              />
+            ) : (
+              <Link key={categoria.slug} href={`/categoria/${categoria.slug}`} onClick={onClose} className={ITEM_CLASSES}>
+                {categoria.nombre.toUpperCase()}
+              </Link>
+            )
+          )}
           <Link href="/tienda" onClick={onClose} className={ITEM_CLASSES}>
             TIENDA
           </Link>
-          <Link href="/servicios" onClick={onClose} className={ITEM_CLASSES}>
-            SERVICIO TÉCNICO
-          </Link>
+          <AccordionItem
+            id="servicios"
+            etiqueta="SERVICIOS"
+            enlaces={servicios.map((servicio) => ({ href: `/servicios/${servicio.slug}`, label: servicio.nombreCorto }))}
+            verTodo={{ href: '/servicios', label: 'Ver todos los servicios →' }}
+            isOpen={acordeonAbierto === 'servicios'}
+            onToggle={() => toggleAcordeon('servicios')}
+            onNavigate={onClose}
+          />
         </nav>
 
         <div className="mt-4 border-t border-slate-200 pt-4">

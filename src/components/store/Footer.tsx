@@ -3,7 +3,8 @@ import Link from "next/link";
 import { Phone, MessageCircle, Mail, MapPin, Clock } from "lucide-react";
 import { CATEGORIAS } from "@/lib/categorias";
 import { MARCAS } from "@/lib/marcas";
-import { CONTACTO, whatsappUrl } from "@/lib/contacto";
+import { CONTACTO, horarioLegible, whatsappUrl } from "@/lib/contacto";
+import { SERVICIOS } from "@/lib/servicios";
 import { FacebookIcon, InstagramIcon } from "@/components/icons/SocialIcons";
 import CookieSettingsLink from "@/components/ui/CookieSettingsLink";
 
@@ -11,7 +12,6 @@ const ENLACES_EMPRESA = [
   { label: "Nosotros", href: "/nosotros" },
   { label: "Proyectos", href: "/proyectos" },
   { label: "Marcas", href: "/marcas" },
-  { label: "Servicio Técnico", href: "/servicios" },
   { label: "Contacto", href: "/contacto" },
   { label: "Garantías", href: "/garantias" },
   { label: "Envíos y Devoluciones", href: "/envios-devoluciones" },
@@ -48,14 +48,14 @@ export default function Footer() {
             <span className="hidden sm:inline text-slate-600">·</span>
             <span className="flex items-center gap-2">
               <Clock size={16} className="text-taelco-cian flex-shrink-0" />
-              Lunes a viernes de 8:00 a.m. a 6:00 p.m. · Sábados de 8:00 a.m. a 12:00 m.
+              {horarioLegible().join(" · ")}
             </span>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto px-4 md:px-8 py-16">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-10">
 
           {/* Columna 1: Marca */}
           <div>
@@ -95,7 +95,28 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Columna 3: Empresa */}
+          {/* Columna 3: Servicios */}
+          <div>
+            <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
+              Servicios
+            </h3>
+            <ul className="flex flex-col gap-3 text-sm">
+              {SERVICIOS.map((servicio) => (
+                <li key={servicio.slug}>
+                  <Link href={`/servicios/${servicio.slug}`} className="hover:text-white transition-colors">
+                    {servicio.nombreCorto}
+                  </Link>
+                </li>
+              ))}
+              <li>
+                <Link href="/servicios" className="hover:text-white transition-colors">
+                  Todos los servicios
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Columna 4: Empresa */}
           <div>
             <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
               Empresa
@@ -111,7 +132,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Columna 4: Contacto */}
+          {/* Columna 5: Contacto */}
           <div>
             <h3 className="text-white font-bold text-sm uppercase tracking-wider mb-4">
               Contacto

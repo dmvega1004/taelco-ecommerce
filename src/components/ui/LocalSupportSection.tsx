@@ -14,7 +14,7 @@ export default function LocalSupportSection() {
         <div className="relative h-80 lg:h-[28rem] rounded-2xl overflow-hidden">
           <Image
             src="/hero/servicio_tecnico_porton_electrico.jpg"
-            alt="Ingeniero de TAELCO realizando mantenimiento técnico"
+            alt="Técnico revisando la tarjeta de control de un motor de portón"
             fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover"
@@ -30,8 +30,9 @@ export default function LocalSupportSection() {
           </h2>
           <p className="text-slate-600 text-lg mb-8 leading-relaxed">
             Enviamos a todo el país, pero en Bucaramanga y su área metropolitana vamos más allá
-            del envío: instalamos, configuramos y damos mantenimiento con ingenieros propios, no
-            con un técnico subcontratado que nunca vuelve a saber de tu equipo.
+            del envío: instalamos, configuramos y damos mantenimiento con técnicos propios, con
+            formación tecnológica y coordinados por un ingeniero titulado, no con un técnico
+            subcontratado que nunca vuelve a saber de tu equipo.
           </p>
 
           <div className="flex flex-col sm:flex-row flex-wrap gap-x-8 gap-y-4 mb-8">
