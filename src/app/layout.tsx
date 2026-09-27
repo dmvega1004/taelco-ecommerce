@@ -4,6 +4,7 @@ import { SITE_URL } from "@/lib/site";
 import { localBusinessSchema } from "@/lib/schema";
 import JsonLd from "@/components/seo/JsonLd";
 import GoogleAnalytics from "@/components/seo/GoogleAnalytics";
+import OrigenAnuncio from "@/components/seo/OrigenAnuncio";
 import "./globals.css";
 
 // 1. Inicializamos la fuente tipográfica limpia
@@ -30,6 +31,8 @@ export default function RootLayout({
         {children}
         {/* Solo carga con NEXT_PUBLIC_GA_ID, con consentimiento y fuera del panel */}
         <GoogleAnalytics />
+        {/* Marca las visitas desde Google Ads para identificarlas en WhatsApp */}
+        <OrigenAnuncio />
       </body>
     </html>
   );

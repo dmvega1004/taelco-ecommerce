@@ -1,3 +1,5 @@
+import { REF_ANUNCIO } from '@/lib/origenAnuncio'
+
 const MUNICIPIO = 'Bucaramanga'
 const DEPARTAMENTO = 'Santander'
 
@@ -45,9 +47,12 @@ export const CONTACTO = {
   ],
 }
 
-export function whatsappUrl(mensaje?: string): string {
-  if (!mensaje) return CONTACTO.whatsapp
-  return `${CONTACTO.whatsapp}?text=${encodeURIComponent(mensaje)}`
+// Con refAnuncio agrega REF_ANUNCIO al final del mensaje. Los enlaces se generan en el servidor, donde no
+// se sabe si la visita vino de un anuncio, así que OrigenAnuncio lo aplica en el navegador al hacer clic.
+export function whatsappUrl(mensaje?: string, refAnuncio = false): string {
+  const texto = refAnuncio && !mensaje?.endsWith(REF_ANUNCIO) ? `${mensaje ?? ''}${REF_ANUNCIO}`.trim() : mensaje
+  if (!texto) return CONTACTO.whatsapp
+  return `${CONTACTO.whatsapp}?text=${encodeURIComponent(texto)}`
 }
 
 const DIAS_ES: Record<string, { singular: string; plural: string }> = {
