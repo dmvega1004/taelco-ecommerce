@@ -35,7 +35,18 @@ export function track(evento: string, parametros?: Parametros): void {
 
 export type Consentimiento = 'aceptado' | 'rechazado'
 
-const CLAVE_CONSENTIMIENTO = 'taelco-consentimiento-cookies'
+// Clave nueva desde que el aviso incluye publicidad: la elección guardada con el aviso anterior
+// (solo analítica) no vale y el aviso vuelve a mostrarse
+const CLAVE_CONSENTIMIENTO = 'taelco-consentimiento-cookies-v2'
+
+// Tipos de consentimiento que cubre el aviso: analítica y publicidad (conversiones de Google Ads)
+const TIPOS_CONSENTIMIENTO = ['analytics_storage', 'ad_storage', 'ad_user_data', 'ad_personalization'] as const
+
+function consentimientoTodos(estado: 'granted' | 'denied'): Record<string, string> {
+  return Object.fromEntries(TIPOS_CONSENTIMIENTO.map((tipo) => [tipo, estado]))
+}
+
+export const CONSENTIMIENTO_OTORGADO = consentimientoTodos('granted')
 
 // Respaldo cuando localStorage no está disponible: la elección vale solo mientras la página siga abierta
 let consentimientoEnMemoria: Consentimiento | null = null
@@ -63,7 +74,7 @@ export function guardarConsentimiento(valor: Consentimiento): void {
 
   if (valor === 'rechazado') revocarAnalitica()
   // Si gtag ya estaba cargado (aceptó, rechazó y volvió a aceptar) se reactiva sin recargar el script
-  else window.gtag?.('consent', 'update', { analytics_storage: 'granted' })
+  else window.gtag?.('consent', 'update', CONSENTIMIENTO_OTORGADO)
   window.dispatchEvent(new Event(EVENTO_CONSENTIMIENTO))
 }
 
@@ -72,15 +83,15 @@ export function abrirAvisoCookies(): void {
 }
 
 // Si el visitante acepta y luego cambia a rechazar: GA deja de enviar datos y de usar cookies,
-// y se borran las que ya creó
+// y se borran las que ya crearon Analytics (_ga*) y Google Ads (_gcl_*)
 function revocarAnalitica(): void {
-  window.gtag?.('consent', 'update', { analytics_storage: 'denied' })
+  window.gtag?.('consent', 'update', consentimientoTodos('denied'))
   desactivarGA(true)
 
   const dominios = ['', window.location.hostname, `.${window.location.hostname.replace(/^www\./, '')}`]
   document.cookie.split(';').forEach((cookie) => {
     const nombre = cookie.split('=')[0].trim()
-    if (nombre !== '_ga' && !nombre.startsWith('_ga_')) return
+    if (nombre !== '_ga' && !nombre.startsWith('_ga_') && !nombre.startsWith('_gcl_')) return
     dominios.forEach((dominio) => {
       document.cookie = `${nombre}=; Max-Age=0; path=/${dominio ? `; domain=${dominio}` : ''}`
     })

@@ -84,29 +84,35 @@ export default function PrivacidadPage() {
       </section>
 
       <section id="cookies" className="scroll-mt-24">
-        <h2 className="mb-3 text-xl font-bold text-taelco-carbon">Cookies y analítica</h2>
+        <h2 className="mb-3 text-xl font-bold text-taelco-carbon">Cookies, analítica y publicidad</h2>
         <p className="mb-3 leading-relaxed text-slate-600">
           Las cookies son pequeños archivos que un sitio web guarda en tu navegador para recordar información entre
           una visita y otra. Además de lo estrictamente necesario para que el sitio funcione (como guardar en tu
           navegador los productos de tu carrito y tu elección sobre cookies), usamos cookies de analítica de Google
-          Analytics.
+          Analytics y de publicidad de Google Ads.
         </p>
         <ul className="mb-3 flex flex-col gap-3 pl-5 text-slate-600">
           <li className="list-disc leading-relaxed">
-            <strong className="text-slate-800">Solo con tu autorización:</strong> Google Analytics no se carga
-            hasta que pulsas &quot;Aceptar&quot; en el aviso de cookies. Si lo rechazas o no respondes, no se
-            instala ninguna cookie de analítica.
+            <strong className="text-slate-800">Solo con tu autorización:</strong> Google Analytics y Google Ads no
+            se cargan hasta que pulsas &quot;Aceptar&quot; en el aviso de cookies. Si lo rechazas o no respondes, no
+            se instala ninguna cookie de analítica ni de publicidad.
           </li>
           <li className="list-disc leading-relaxed">
-            <strong className="text-slate-800">Para qué:</strong> saber qué páginas y productos se consultan, desde
+            <strong className="text-slate-800">Analítica:</strong> saber qué páginas y productos se consultan, desde
             dónde nos contactan y cómo avanzan los pedidos, para mejorar el contenido y el funcionamiento del sitio.
-            Las estadísticas son agregadas: no enviamos a Google tu nombre, correo ni teléfono, y no usamos estas
-            cookies para publicidad.
+            Las estadísticas son agregadas: no enviamos a Google tu nombre, correo ni teléfono.
           </li>
           <li className="list-disc leading-relaxed">
-            <strong className="text-slate-800">Cómo cambiar tu elección:</strong> usa el enlace &quot;Configurar
-            cookies&quot; al pie de cualquier página para volver a ver el aviso, o borra los datos de este sitio en
-            la configuración de tu navegador; en la siguiente visita te preguntaremos de nuevo.
+            <strong className="text-slate-800">Publicidad:</strong> usamos Google Ads para medir qué anuncios generan
+            contactos, es decir, si llegaste al sitio desde uno de nuestros anuncios y luego nos escribiste o
+            llamaste. No vendemos tus datos ni los compartimos con terceros para otros fines.
+          </li>
+          <li className="list-disc leading-relaxed">
+            <strong className="text-slate-800">Cómo cambiar tu elección o revocar la autorización:</strong> usa el
+            enlace &quot;Configurar cookies&quot; al pie de cualquier página para volver a ver el aviso y pulsa
+            &quot;Rechazar&quot;; dejamos de medir y borramos las cookies de analítica y publicidad de este sitio.
+            También puedes borrar los datos de este sitio en la configuración de tu navegador; en la siguiente visita
+            te preguntaremos de nuevo.
           </li>
         </ul>
       </section>

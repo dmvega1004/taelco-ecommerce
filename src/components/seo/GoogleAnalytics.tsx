@@ -3,11 +3,13 @@
 import { useEffect } from 'react'
 import { usePathname } from 'next/navigation'
 import Script from 'next/script'
-import { GA_ID, desactivarGA, esRutaSinAnalitica, track } from '@/lib/analytics'
+import { CONSENTIMIENTO_OTORGADO, GA_ID, desactivarGA, esRutaSinAnalitica, track } from '@/lib/analytics'
 import { useConsentimiento } from '@/hooks/useConsentimiento'
 
-// Consent Mode v2: todo arranca en "denied" y solo analytics_storage pasa a "granted" porque el aviso
-// pide autorización únicamente para analítica. El script se inyecta después de que el visitante acepta.
+// Consent Mode v2: todo arranca en "denied" y pasa a "granted" cuando el visitante acepta la analítica
+// y la publicidad (medición de conversiones de Google Ads). El script se inyecta después de que acepta.
+// url_passthrough conserva el identificador del anuncio entre páginas y ads_data_redaction lo oculta
+// si luego se revoca el consentimiento sin recargar.
 function scriptInicial(gaId: string): string {
   return `
 window.dataLayer = window.dataLayer || [];
@@ -19,7 +21,9 @@ gtag('consent', 'default', {
   ad_personalization: 'denied',
   analytics_storage: 'denied'
 });
-gtag('consent', 'update', { analytics_storage: 'granted' });
+gtag('consent', 'update', ${JSON.stringify(CONSENTIMIENTO_OTORGADO)});
+gtag('set', 'url_passthrough', true);
+gtag('set', 'ads_data_redaction', true);
 gtag('js', new Date());
 gtag('config', ${JSON.stringify(gaId)});
 `

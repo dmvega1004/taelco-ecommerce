@@ -10,7 +10,7 @@ import { useConsentimiento } from '@/hooks/useConsentimiento'
 const BOTON =
   'flex-1 sm:flex-none sm:w-28 rounded-lg border border-slate-400 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-white hover:bg-white hover:text-taelco-carbon focus:outline-none focus-visible:ring-2 focus-visible:ring-taelco-cian focus-visible:ring-offset-2 focus-visible:ring-offset-taelco-carbon'
 
-// Franja inferior para autorizar las cookies de analítica. Deja libre la esquina derecha
+// Franja inferior para autorizar las cookies de analítica y publicidad. Deja libre la esquina derecha
 // donde flota el botón de WhatsApp.
 export default function CookieConsent() {
   const consentimiento = useConsentimiento()
@@ -50,7 +50,7 @@ export default function CookieConsent() {
         <p className="flex items-start gap-2.5 text-sm leading-relaxed">
           <Cookie size={18} className="mt-0.5 flex-shrink-0 text-taelco-cian" aria-hidden="true" />
           <span>
-            Usamos cookies de analítica para entender cómo se usa el sitio y mejorarlo.{' '}
+            Usamos cookies de analítica y publicidad para entender cómo se usa el sitio, mejorarlo y medir nuestros anuncios.{' '}
             <Link href="/privacidad#cookies" className="font-semibold text-white underline underline-offset-2 hover:text-taelco-cian">
               Más información
             </Link>
