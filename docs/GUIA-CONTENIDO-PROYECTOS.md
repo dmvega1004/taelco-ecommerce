@@ -1,9 +1,11 @@
-# Guía de contenido para publicar proyectos — TAELCO
+# Guía de contenido para publicar proyectos y fotos de galería — TAELCO
 
-Este documento tiene dos usos:
+Este documento tiene tres usos:
 
 1. **Para ti**, como referencia de qué datos pedirle al técnico y cómo debe quedar cada campo.
 2. **Para un asistente de IA**: copia el bloque de la sección 1, pégalo junto con la descripción cruda del trabajo, y te devuelve el contenido listo para el formulario.
+3. **Para la Galería de servicios** (secciones 6 a 8): cómo decidir entre Proyecto y
+   Galería, a qué servicio va cada foto y cómo subirlas.
 
 ---
 
@@ -59,6 +61,14 @@ que yo la confirme: [MODELO POR CONFIRMAR].
 
 MARCAS
 Solo de esta lista: ZKTeco · BFT · ACCESSMATIC · PPA · LiftMaster
+
+SERVICIOS — uno o varios de esta lista:
+· Mantenimiento preventivo
+· Reparación y mantenimiento correctivo
+· Instalación de automatización
+· Fabricación de portones
+· Control de acceso y seguridad electrónica (incluye alarmas contra incendio y cámaras)
+· Motobombas y tableros eléctricos
 
 REGLAS DE REDACCIÓN
 · Español de Colombia, tono profesional y sobrio.
@@ -168,13 +178,75 @@ marcado, sin necesidad de desplegar nada.
 
 | Usa… | Cuando… | Ejemplo |
 |---|---|---|
-| **Galería** (Panel → Galería → Subir fotos) | Tienes fotos rápidas de un equipo o de un trabajo, sin una historia que contar | Tres fotos del tablero de motobombas que se armó esta semana |
-| **Proyecto** (Panel → Proyectos) | El trabajo tiene un antes, un problema y una solución que vale la pena contar | La reconstrucción de un portón que un vehículo golpeó |
+| **Galería** (Panel → Galería → Subir fotos) | Tienes fotos de un equipo o de un trabajo, sin una historia de antes, problema y solución | Tres fotos de tableros eléctricos armados este mes |
+| **Proyecto** (Panel → Proyectos) | El trabajo tiene un antes, un problema y una solución que vale la pena contar | La reparación de la motobomba jockey de una red contra incendio |
+| **Los dos** | Hiciste un proyecto y algunas de sus fotos son tan buenas que merecen estar también en la página del servicio | Crea primero el proyecto; luego sube 3 o 4 fotos a la Galería y vincúlalas a ese proyecto |
 
 - Las fotos de la Galería se muestran en la página del servicio elegido, en la sección
-  "Galería de trabajos". Una foto marcada como **portada** reemplaza la foto principal
-  del servicio en su página y en su tarjeta de /servicios.
-- Una foto de la Galería puede vincularse a un proyecto: en el visor aparece el enlace
+  "Galería de trabajos", con su descripción y un visor ampliable.
+- Una foto de la Galería vinculada a un proyecto muestra en el visor el enlace
   "Ver el proyecto completo".
-- El mismo aviso vale para ambos: no subas fotos donde se vean placas de vehículos,
-  caras de personas o el nombre del conjunto o la empresa sin autorización.
+
+---
+
+## 7. ¿A qué servicio va cada foto?
+
+Cada foto va a **un solo servicio**. Si una foto sirve para dos, súbela en el que mejor la
+represente (no la subas dos veces).
+
+| Lo que muestra la foto | Servicio |
+|---|---|
+| Portón o puerta automática funcionando, revisión, lubricación o ajuste de un motor | Mantenimiento preventivo |
+| Pieza dañada, motor o tarjeta quemada, portón golpeado, reparación en taller | Reparación y mantenimiento correctivo |
+| Motor, barrera o puerta de vidrio recién instalados | Instalación de automatización |
+| Portón en fabricación o terminado, soldadura, pintura, columnas | Fabricación de portones |
+| Biométricos, lectores, torniquetes, cámaras, paneles y detectores de alarma contra incendio | Control de acceso y seguridad electrónica |
+| Motobombas, equipos de presión, tableros eléctricos (armados o intervenidos), mediciones eléctricas, mantenimiento eléctrico | Motobombas y tableros eléctricos |
+
+---
+
+## 8. Cómo subir fotos a la Galería
+
+### Preparar las fotos
+- Elige solo las que se vean **nítidas, bien iluminadas y ordenadas**. Menos fotos buenas
+  valen más que muchas regulares. Descarta las desenfocadas y las repetidas.
+- Pueden ser verticales u horizontales y conservar el sello de fecha. Máximo 5 MB cada una.
+- **Recorta antes de subir** (Vista Previa → seleccionar → `Cmd + K`): placas de vehículos,
+  caras, nombres o logos de la empresa, el conjunto o el local, documentos y avisos con
+  datos del cliente.
+
+### Subirlas
+1. Panel → **Galería** → **Subir fotos**
+2. **Servicio:** elígelo con la tabla de la sección 7
+3. Selecciona todas las fotos de ese servicio a la vez
+4. Para el lote completo (opcional): **municipio**, **fecha** y **proyecto vinculado**
+5. Escribe a cada foto su **descripción** y su **texto alternativo**
+6. Guardar. Las fotos aparecen de inmediato en la página del servicio
+
+Si tienes fotos de varios servicios o de varios municipios, súbelas en lotes separados.
+
+### La descripción
+Una frase, de 8 a 16 palabras, con esta fórmula: **qué es + qué se hizo + dónde (tipo de
+lugar, nunca el nombre)**.
+- Bien: "Tablero de control para dos motobombas con alternancia, armado desde cero para un edificio"
+- Mal: "Trabajo en el tablero de la sede de la ESSA" (nombra al cliente)
+- Mal: "Excelente trabajo de alta calidad" (no dice nada)
+
+El **texto alternativo** describe lo que se ve, para quien no puede ver la imagen:
+"Tablero eléctrico abierto con breakers, contactores y relé térmico". Si lo dejas vacío,
+el sistema pone el nombre del servicio y el municipio.
+
+### La portada del servicio
+Solo una por servicio. Márcala cuando tengas una foto que cumpla todo esto:
+- **Horizontal** (el encabezado de la página es horizontal)
+- Muestra un **trabajo completo**, no una pieza suelta
+- Limpia, bien iluminada y sin nada que identifique al cliente
+
+La portada reemplaza la foto principal del servicio en su página, en su tarjeta de
+/servicios y en los resultados de Google.
+
+### Mantener la galería
+- **Ordenar:** usa mover antes/después. Arriba van las fotos que mejor venden el servicio.
+- **Ocultar:** saca una foto del sitio sin borrarla.
+- **Eliminar:** la borra del todo, también del almacenamiento. No se puede deshacer.
+- Cada cierto tiempo, revisa que las primeras 6 fotos de cada servicio sean las mejores.

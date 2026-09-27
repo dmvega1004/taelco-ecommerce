@@ -273,7 +273,7 @@ cerrados) hasta portones ornamentales.
 ## 6. `/servicios/control-de-acceso`
 
 **Meta título:** Instalación de control de acceso biométrico y seguridad electrónica en Bucaramanga | TAELCO
-**Meta descripción:** Instalación e integración de reconocimiento facial, lectores de huella y RFID, torniquetes y cámaras de seguridad para empresas y conjuntos.
+**Meta descripción:** Instalación e integración de reconocimiento facial, lectores de huella y RFID, torniquetes y cámaras de seguridad, y mantenimiento de sistemas de alarma contra incendio para empresas, locales y conjuntos.
 
 - Título: Control de acceso y seguridad electrónica
 - Entrada: Controlar quién entra, a qué hora y por dónde. Instalamos e integramos equipos
@@ -286,6 +286,19 @@ cerrados) hasta portones ornamentales.
 - Paneles de control de acceso
 - Torniquetes y puertas peatonales automáticas
 - Cámaras de seguridad
+
+### Sistemas de alarma contra incendio
+Mantenimiento preventivo y correctivo de sistemas convencionales de detección y alarma:
+- Paneles de control de alarma: limpieza electrónica, diagnóstico de la tarjeta, ajuste de
+  borneras y prueba de las baterías de respaldo
+- Detectores de humo: desmontaje y limpieza de la cámara óptica
+- Estaciones manuales: revisión y corrección de falsos contactos
+- Sirenas y luces estroboscópicas
+- Pruebas con humo sintético en aerosol y verificación del nivel sonoro
+
+Si las sirenas se activan sin motivo, casi siempre hay un detector sucio o un falso
+contacto en el circuito. Lo encontramos, lo corregimos y te dejamos documentado qué zona
+cubre cada circuito.
 
 ### Integración con software
 Desarrollamos software propio que se conecta con lectores biométricos para gestionar

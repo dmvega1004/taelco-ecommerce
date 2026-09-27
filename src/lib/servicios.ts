@@ -39,7 +39,7 @@ export type BotonServicio =
 // ── Secciones de contenido de cada página de servicio ──
 
 export type SeccionServicio =
-  | { tipo: 'lista'; titulo: string; intro?: string; items: string[] }
+  | { tipo: 'lista'; titulo: string; intro?: string; items: string[]; nota?: string }
   // Lista de partes con nombre destacado: "Control de nivel: flotadores o electroniveles..."
   | { tipo: 'partes'; titulo: string; intro?: string; items: { titulo: string; texto: string }[] }
   | { tipo: 'etiquetas'; titulo: string; items: string[]; nota?: string }
@@ -361,11 +361,11 @@ export const SERVICIOS: Servicio[] = [
     nombre: 'Control de acceso y seguridad electrónica',
     nombreCorto: 'Control de acceso',
     icono: Fingerprint,
-    resumen: 'Biometría, lectores RFID, torniquetes y cámaras.',
+    resumen: 'Biometría, lectores RFID, torniquetes, cámaras y alarmas contra incendio.',
     imagen: { src: fotoControlAcceso, alt: 'Torniquetes de control de acceso con validación de tarjeta' },
     metaTitulo: `Instalación de control de acceso biométrico y seguridad electrónica en ${CONTACTO.municipio} | TAELCO`,
     metaDescripcion:
-      'Instalación e integración de reconocimiento facial, lectores de huella y RFID, torniquetes y cámaras de seguridad para empresas y conjuntos.',
+      'Instalación e integración de reconocimiento facial, lectores de huella y RFID, torniquetes y cámaras de seguridad, y mantenimiento de sistemas de alarma contra incendio para empresas, locales y conjuntos.',
     titulo: 'Control de acceso y seguridad electrónica',
     entrada:
       'Controlar quién entra, a qué hora y por dónde. Instalamos e integramos equipos de identificación biométrica, lectores de tarjeta, torniquetes y cámaras, y los conectamos con el portón o la puerta que protegen.',
@@ -380,6 +380,19 @@ export const SERVICIOS: Servicio[] = [
           'Torniquetes y puertas peatonales automáticas',
           'Cámaras de seguridad',
         ],
+      },
+      {
+        tipo: 'lista',
+        titulo: 'Sistemas de alarma contra incendio',
+        intro: 'Mantenimiento preventivo y correctivo de sistemas convencionales de detección y alarma:',
+        items: [
+          'Paneles de control de alarma: limpieza electrónica, diagnóstico de la tarjeta, ajuste de borneras y prueba de las baterías de respaldo',
+          'Detectores de humo: desmontaje y limpieza de la cámara óptica',
+          'Estaciones manuales: revisión y corrección de falsos contactos',
+          'Sirenas y luces estroboscópicas',
+          'Pruebas con humo sintético en aerosol y verificación del nivel sonoro',
+        ],
+        nota: 'Si las sirenas se activan sin motivo, casi siempre hay un detector sucio o un falso contacto en el circuito. Lo encontramos, lo corregimos y te dejamos documentado qué zona cubre cada circuito.',
       },
       {
         tipo: 'texto',

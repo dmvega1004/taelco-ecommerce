@@ -39,3 +39,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# material local que no va al repositorio
+/TAELCO E-commerce - MVP./
+/.claude/

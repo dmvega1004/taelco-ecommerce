@@ -30,6 +30,7 @@ export default function SeccionServicio({ seccion, origen }: { seccion: Seccion;
               </li>
             ))}
           </ul>
+          {seccion.nota && <p className="mt-6 max-w-3xl text-slate-600 leading-relaxed">{seccion.nota}</p>}
         </div>
       )
 
