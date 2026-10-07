@@ -78,6 +78,7 @@ export type Servicio = {
   botones: BotonServicio[] // el primero es la acción principal (hero y cierre)
   mensajeWhatsapp: string
   origen: string // prefijo de data-origen para el evento whatsapp_click
+  palabrasClave: string[] // cómo lo busca la gente en el buscador (src/lib/busqueda.ts)
   planes?: PlanServicio[]
 }
 
@@ -153,6 +154,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero solicitar mantenimiento preventivo para mi portón.',
     origen: 'servicio_mantenimiento_preventivo',
+    palabrasClave: ['revisión', 'lubricación', 'contrato', 'conjunto residencial', 'portón', 'motor', 'barrera', 'puerta automática'],
   },
   {
     slug: 'reparacion-de-portones',
@@ -222,6 +224,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, mi portón tiene una falla y necesito una reparación.',
     origen: 'servicio_reparacion_de_portones',
+    palabrasClave: ['arreglo', 'daño', 'falla', 'no abre', 'no cierra', 'emergencia', 'técnico', 'portón', 'motor', 'tarjeta'],
   },
   {
     slug: 'instalacion-de-portones-automaticos',
@@ -283,6 +286,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar la instalación de un motor para mi portón.',
     origen: 'servicio_instalacion_de_portones_automaticos',
+    palabrasClave: ['motor', 'motor corredizo', 'motor batiente', 'automatizar', 'puerta de vidrio', 'cortina', 'barrera', 'talanquera', 'control remoto', 'portón eléctrico'],
   },
   {
     slug: 'fabricacion-de-portones',
@@ -355,6 +359,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar la fabricación de un portón a la medida.',
     origen: 'servicio_fabricacion_de_portones',
+    palabrasClave: ['portón', 'puerta', 'reja', 'ornamentación', 'metálico', 'a la medida', 'soldadura', 'corredizo', 'batiente'],
   },
   {
     slug: 'control-de-acceso',
@@ -413,6 +418,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero cotizar un sistema de control de acceso.',
     origen: 'servicio_control_de_acceso',
+    palabrasClave: ['biométrico', 'biometría', 'huella', 'facial', 'cámaras', 'CCTV', 'alarma', 'incendio', 'torniquete', 'RFID', 'tarjeta', 'ZKTeco'],
   },
   {
     slug: 'motobombas-y-tableros-electricos',
@@ -515,6 +521,7 @@ export const SERVICIOS: Servicio[] = [
     ],
     mensajeWhatsapp: 'Hola, quiero solicitar mantenimiento para mis motobombas.',
     origen: 'servicio_motobombas_y_tableros_electricos',
+    palabrasClave: ['bomba', 'presión', 'agua', 'tablero', 'eléctrico', 'tanque', 'equipo de presión'],
   },
 ]
 
